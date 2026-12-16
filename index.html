@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anillo mágico: carta revelada</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Herramienta de magia que se conecta por Bluetooth a un anillo inteligente QRing o Colmi y lee su acelerómetro. El mago fija el palo con la postura de la mano y marca el valor con toques; el móvil revela la carta al espectador con efectos. Tiene calibración, ajustes plegables, modo actuación a pantalla completa y simulación con teclado. Fondo morado oscuro con cartas dibujadas.">
 <style>
-:root{color-scheme:dark;--bg:#1e0b24;--panel:#2c1334;--line:#4a2654;--ink:#f4ecf6;--mute:#bba6c2;--acc:#ff3b5c;--ok:#5be3a0}
+:root{color-scheme:dark;--bg:#1e0b24;--panel:#2c1334;--line:#4a2654;--ink:#f4ecf6;--mute:#bba6c2;--acc:#ff3b5c;--ok:#5be3a0;--warn:#ffc857;--serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--serif);font-weight:700;line-height:1.05;margin:0 0 .4em}
 h1{font-size:clamp(32px,5vw,48px)}h2{font-size:22px}
 main{max-width:1100px;margin:0 auto;padding:24px 16px 60px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
-button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#3b1a45;color:var(--ink);cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section,details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+summary{cursor:pointer;font:700 20px var(--serif);min-height:32px}
+button,select{font:600 16px system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#3b1a45;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button.main{background:var(--acc);border-color:var(--acc);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -27,10 +27,25 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 <body>
 <main>
 <h1>Anillo mágico: la carta revelada</h1>
-<p class="mute">Llevas el anillo (QRing / Colmi). Con la postura de la mano eliges el palo y con toques sobre la mesa el valor. El móvil revela la carta al espectador.</p>
+<p class="mute">Llevas el anillo (QRing / Colmi). Fijas el palo con la postura de la mano y marcas el valor con toques. El móvil revela la carta al espectador.</p>
 
 <style>
-#st{font-weight:600}#st.on{color:var(--ok)}#st.off{color:var(--acc)}
+#ios{display:none;background:#3a1420;border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:12px}
+#ios.on{display:block}
+.guide{margin:12px 0 0;padding-left:1.3em}.guide li{margin:4px 0}
+</style>
+<div id="ios" role="alert"></div>
+<ol class="guide">
+<li><b>Conecta</b> el anillo (con QRing cerrado en el móvil).</li>
+<li><b>Calibra</b> 4 posturas de mano, una por palo, con la mano quieta 1 s en cada una.</li>
+<li><b>Ensaya</b>: postura quieta → se fija el palo; después, toques para el valor (1 = As … 13 = K).</li>
+<li><b>Actúa</b>: abre el modo actuación y deja que el espectador toque la pantalla.</li>
+</ol>
+
+<style>
+#st{font-weight:600}#st.on{color:var(--ok)}#st.off{color:var(--acc)}#st.wait{color:var(--warn)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:#1a0920;border:1px solid var(--line);font-size:14px;font-weight:600}
+#rateP.good{border-color:var(--ok);color:var(--ok)}#rateP.low{border-color:var(--warn);color:var(--warn)}#rateP.none{color:var(--mute)}
 </style>
 <section>
 <h2>1. Conectar el anillo</h2>
@@ -39,7 +54,11 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 <button id="bStop" disabled>Desconectar</button>
 <span id="st" class="off">Sin conectar</span>
 </div>
-<p class="mute">Antes, cierra QRing en el móvil (o desactiva su Bluetooth) para que el anillo quede libre. Busca un nombre que acabe en tu código, p. ej. «…_8B00». Sin anillo puedes probar con el teclado: teclas 1–4 = postura, espacio = toque.</p>
+<div class="row" style="margin-top:10px">
+<span class="pill" id="rateP">Señal: <b id="rate">0</b> muestras/s</span>
+<span class="pill" id="bat">Batería: —</span>
+</div>
+<p class="mute">Busca un nombre que acabe en tu código, p. ej. «…_8B00». Si se corta, la página intenta reconectar sola.</p>
 <code id="raw">Último paquete: —</code>
 </section>
 
@@ -49,13 +68,13 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 .track{height:14px;background:#1a0920;border-radius:7px;position:relative;overflow:hidden}
 .track i{position:absolute;top:0;bottom:0;left:50%;background:var(--acc);border-radius:7px}
 .ax b{font-variant-numeric:tabular-nums;text-align:end;font-weight:400;color:var(--mute)}
-#tapLed{display:inline-block;width:18px;height:18px;border-radius:50%;background:#1a0920;border:1px solid var(--line);vertical-align:middle;transition:background .1s}
-#tapLed.hit{background:var(--ok)}
+.led{display:inline-block;width:18px;height:18px;border-radius:50%;background:#1a0920;border:1px solid var(--line);vertical-align:middle;transition:background .1s}
+.led.tap{background:var(--ok)}.led.strong{background:var(--warn)}.led.reset{background:var(--acc)}
 </style>
 <section>
 <h2>2. Sensor en directo</h2>
 <div class="axes" id="axes"></div>
-<p class="mute" style="margin-top:12px">Toque detectado <span id="tapLed"></span> · <span id="rate">0</span> muestras/s · postura actual: <b id="pose">—</b></p>
+<p class="mute" style="margin-top:12px">Golpe <span class="led" id="tapLed"></span> (verde = toque, amarillo = fuerte, rojo = reinicio) · postura actual: <b id="pose">—</b></p>
 </section>
 
 <style>
@@ -65,49 +84,113 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 .suits small{font-weight:400;font-size:13px;color:var(--mute)}
 .suits .red big{color:var(--acc)}
 .suits button.set{border-color:var(--ok)}
-.sl{display:grid;grid-template-columns:minmax(0,1fr) 5em;gap:10px;align-items:center;margin-top:10px}
-.sl input{width:100%;accent-color:var(--acc)}
+.suits button.busy{border-color:var(--warn)}
+#calInfo{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+#calInfo li{padding:2px 0}#calInfo .bad{color:var(--warn)}#calInfo .ok{color:var(--ok)}
 </style>
 <section>
 <h2>3. Calibrar posturas (palos)</h2>
-<p class="mute">Elige 4 posturas de mano bien distintas (palma abajo, palma arriba, de canto, dedos hacia arriba…). Pon la mano en cada una, quieta, y pulsa su palo.</p>
+<p class="mute">Elige 4 posturas bien distintas (palma abajo, palma arriba, de canto, dedos hacia arriba…). Pon la mano en una, quieta, pulsa su palo y no te muevas durante 1 segundo.</p>
 <div class="suits" id="suits"></div>
-<div class="sl"><label for="thr">Sensibilidad del toque (más bajo = más sensible)</label><span id="thrV"></span><input type="range" id="thr" min="0.08" max="1" step="0.02" value="0.3"></div>
-<div class="sl"><label for="hold">Tiempo quieto para fijar el palo (ms)</label><span id="holdV"></span><input type="range" id="hold" min="500" max="3000" step="100" value="1200"></div>
-<div class="sl"><label for="gap">Pausa que cierra el número (ms)</label><span id="gapV"></span><input type="range" id="gap" min="700" max="3000" step="100" value="1500"></div>
+<p id="calMsg" class="mute" style="margin:10px 0 0">—</p>
+<ul id="calInfo"></ul>
+<div class="row" style="margin-top:10px"><button id="bCalDel">Borrar calibración</button></div>
 </section>
 
 <style>
-#seq{font-family:Fraunces,serif;font-size:40px;min-height:1.2em}
+#seq{font-family:var(--serif);font-size:clamp(28px,5vw,40px);min-height:1.2em;line-height:1.15}
+#steps{color:var(--mute);min-height:1.4em}
+kbd{background:#1a0920;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:13px}
 </style>
 <section>
 <h2>4. Ensayo</h2>
-<p class="mute"><b>Paso 1, palo:</b> pon la mano en la postura del palo y mantenla quieta hasta que se fije. <b>Paso 2, valor:</b> ya con la mano libre, da de 1 a 13 toques o golpes de muñeca (1 = As, 11 = J, 12 = Q, 13 = K). Al parar, la carta queda guardada. Si no das ningún toque en 8 s, el palo se suelta. Si te equivocas, sacude la mano (o da más de 13 toques) y empiezas de nuevo.</p>
+<p class="mute"><b>Paso 1, palo:</b> postura quieta hasta que se fije. <b>Paso 2, valor:</b> con la mano libre, toques de 1 a 13 (o con «toque fuerte = 5» si lo activas). <b>Deshacer:</b> gira la muñeca (palma arriba y vuelta). <b>Reiniciar:</b> un golpe muy fuerte o sacudir la mano más de 1,5 s.</p>
 <div id="seq">—</div>
-<div class="row"><button class="main" id="bShow">Modo actuación</button><button id="bReset">Borrar carta</button></div>
+<div id="steps"></div>
+<div class="row" style="margin-top:10px"><button class="main" id="bShow">Modo actuación</button><button id="bReset">Borrar carta</button></div>
+<p class="mute">Sin anillo, con teclado: <kbd>1</kbd>–<kbd>4</kbd> fija palo · <kbd>espacio</kbd> toque · <kbd>F</kbd> toque fuerte · <kbd>G</kbd> giro de muñeca · <kbd>R</kbd> golpe de reinicio · <kbd>Esc</kbd> salir.</p>
 </section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px;margin-top:12px}
+.f{display:grid;gap:4px}.f label{font-size:14px;color:var(--mute)}.f .v{font-weight:600;color:var(--ink)}
+.f input[type=range]{width:100%;accent-color:var(--acc)}
+.f select,.f textarea{width:100%}
+textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:70px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:5px;outline:1px solid #555}
+</style>
+<details id="ajustes">
+<summary>Ajustes</summary>
+<div class="grid">
+<div class="f"><label for="k_thr">Sensibilidad del toque (más bajo = más sensible): <span class="v" id="k_thrV"></span></label><input type="range" id="k_thr" data-k="thr" min="0.08" max="1" step="0.02"></div>
+<div class="f"><label for="k_strong">Umbral de toque fuerte: <span class="v" id="k_strongV"></span></label><input type="range" id="k_strong" data-k="strong" min="0.3" max="2" step="0.05"></div>
+<div class="f"><label for="k_rst">Umbral del golpe de reinicio: <span class="v" id="k_rstV"></span></label><input type="range" id="k_rst" data-k="rst" min="1" max="4" step="0.1"></div>
+<div class="f"><label for="k_hold">Tiempo quieto para fijar el palo: <span class="v" id="k_holdV"></span></label><input type="range" id="k_hold" data-k="hold" min="500" max="3000" step="100"></div>
+<div class="f"><label for="k_gap">Pausa que cierra el número: <span class="v" id="k_gapV"></span></label><input type="range" id="k_gap" data-k="gap" min="700" max="3000" step="100"></div>
+<div class="f"><label for="k_valMode">Cómo se cuenta el valor</label><select id="k_valMode" data-k="valMode"><option value="n">Cada toque suma 1 (1–13 toques)</option><option value="5">Toque fuerte suma 5, toque normal suma 1</option></select></div>
+<div class="f"><label for="k_revMode">Cuándo aparece la carta</label><select id="k_revMode" data-k="revMode"><option value="tap">Al tocar el espectador la pantalla</option><option value="delay">Unos segundos después de que toque</option><option value="ring">Cuando yo haga un gesto con el anillo</option></select></div>
+<div class="f"><label for="k_revDelay">Retraso tras el toque: <span class="v" id="k_revDelayV"></span></label><input type="range" id="k_revDelay" data-k="revDelay" min="1" max="15" step="1"></div>
+<div class="f"><label for="k_revGesture">Gesto del anillo para revelar</label><select id="k_revGesture" data-k="revGesture"><option value="giro">Girar la muñeca</option><option value="2f">Dos toques fuertes seguidos</option></select></div>
+<div class="f"><label for="k_effect">Efecto de revelación</label><select id="k_effect" data-k="effect"><option value="giro">La carta se da la vuelta</option><option value="niebla">Aparece despacio desde la niebla</option><option value="dibujo">Se dibuja poco a poco</option></select></div>
+<div class="f"><label for="k_waitStyle">Pantalla de espera</label><select id="k_waitStyle" data-k="waitStyle"><option value="dorso">Dorso de carta flotando</option><option value="part">Partículas suaves</option><option value="nada">Solo texto</option></select></div>
+<div class="f"><label for="k_waitText">Texto de espera</label><textarea id="k_waitText" data-k="waitText"></textarea></div>
+<label class="chk"><input type="checkbox" id="k_sound" data-k="sound"> Sonido al revelar</label>
+<label class="chk"><input type="checkbox" id="k_vib" data-k="vib"> Vibrar el móvil al revelar</label>
+</div>
+<p class="mute" style="margin:14px 0 0">Punto secreto (esquina inferior derecha en el modo actuación). Colores casi negros, aquí aumentados para que los aprendas:</p>
+<div class="legend" id="legend"></div>
+<p class="mute">En actuación: mantén pulsada 2 s la esquina inferior derecha para ver la carta guardada en pequeño durante 1 s. Para salir, mantén pulsada 2 s (o doble toque) la esquina superior izquierda.</p>
+<div class="row"><button id="bDefaults">Volver a los ajustes de fábrica</button></div>
+</details>
+
+<details>
+<summary>Solución de problemas</summary>
+<p><b>El anillo no aparece en la lista.</b> Cierra QRing o apaga el Bluetooth del móvil donde lo tienes emparejado: el anillo solo admite una conexión. En Android, da a Chrome el permiso «Dispositivos cercanos» (y Ubicación en Android 11 o anterior). La página debe abrirse desde su dirección https (GitHub Pages); dentro del visor de Claude el Bluetooth está bloqueado.</p>
+<p><b>Se confunden los palos.</b> Mira la lista de diferencias tras calibrar: si dos posturas salen en amarillo, elige posturas más distintas (por ejemplo, gira la palma 90° más) y vuelve a calibrar. Mantén la mano totalmente quieta durante el segundo de calibración.</p>
+<p><b>No detecta los toques o cuenta de más.</b> En Ajustes, baja la sensibilidad si no los detecta, súbela si cuenta toques dobles. Mira el piloto del apartado 2: verde = toque, amarillo = fuerte, rojo = reinicio. Si salen amarillos o rojos sin querer, sube esos umbrales.</p>
+<p><b>Las barras no se mueven.</b> Copia la línea «Último paquete» y envíala para revisar el protocolo de tu anillo.</p>
+<p><b>Parpadea una luz verde en el anillo.</b> Es el sensor de pulso, que se enciende en el modo de datos que usa la página. Tápala con cinta opaca por dentro si se ve.</p>
+</details>
 </main>
 
 <style>
-#stage{position:fixed;inset:0;background:#050206;display:none;place-items:center;z-index:9;cursor:pointer;padding:24px}
+#stage{position:fixed;inset:0;background:#050206;display:none;place-items:center;z-index:9;cursor:pointer;padding:24px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #stage.on{display:grid}
-#hint{font-family:Fraunces,serif;font-size:clamp(22px,4vw,34px);color:#cdbfd1;text-align:center;max-width:16em}
-#dot{position:absolute;right:10px;bottom:10px;width:6px;height:6px;border-radius:50%;background:#140a16}
-#dot.suit{background:#1f1223}
-#dot.ready{background:#2a1a2e}
-#card{display:none;width:min(70vw,46vh);aspect-ratio:5/7;background:#fff;border-radius:6%;box-shadow:0 20px 60px #000;position:relative;color:#111;animation:flip .7s ease-out}
-#card.red{color:#d0142c}
-#card .c{position:absolute;font:600 clamp(20px,6vw,40px)/1 Fraunces,serif;text-align:center}
-#card .tl{top:6%;left:7%}#card .br{bottom:6%;right:7%;transform:rotate(180deg)}
-#card .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(80px,26vw,200px)}
-@keyframes flip{from{transform:perspective(900px) rotateY(90deg)}to{transform:none}}
-#exit{position:absolute;top:0;left:0;width:70px;height:70px}
+#parts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wait{position:relative;display:grid;justify-items:center;gap:28px}
+#waitTxt{font-family:var(--serif);font-size:clamp(22px,4vw,34px);color:#cdbfd1;text-align:center;max-width:16em;margin:0;white-space:pre-line}
+.float{width:min(34vw,22vh);aspect-ratio:5/7;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+#cw{display:none;width:min(72vw,50vh);aspect-ratio:5/7;perspective:1400px;position:relative}
+#cw.on{display:block}
+.inner{position:absolute;inset:0;transform-style:preserve-3d}
+.face,.back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6%;overflow:hidden;box-shadow:0 24px 70px #000}
+.back{transform:rotateY(180deg)}
+.face svg,.back svg,.float svg{display:block;width:100%;height:100%}
+.fx-giro .inner{animation:flip 1.6s cubic-bezier(.3,.7,.2,1) both}
+@keyframes flip{from{transform:rotateY(-180deg) scale(.9)}to{transform:none}}
+.fx-niebla .face{animation:fog 3.2s ease-out both}
+@keyframes fog{from{opacity:0;filter:blur(26px);transform:scale(1.08)}to{opacity:1;filter:none;transform:none}}
+.fx-dibujo .edge{stroke-dasharray:480;animation:draw 1.6s ease-in-out both}
+@keyframes draw{from{stroke-dashoffset:480}to{stroke-dashoffset:0}}
+.fx-dibujo .pp{animation:pop .5s ease-out backwards}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.pp{transform-box:fill-box;transform-origin:center}
+#exit{position:absolute;top:0;left:0;width:80px;height:80px}
+#peekZone{position:absolute;right:0;bottom:0;width:80px;height:80px}
+#dot{position:absolute;right:10px;bottom:10px;width:6px;height:6px;border-radius:50%;background:#100810}
+#peek{position:absolute;right:14px;bottom:24px;font:600 15px system-ui,sans-serif;color:#3a2d3c;display:none}
+#peek.on{display:block}
 </style>
 <div id="stage">
-<div id="hint">Piensa en tu carta…<br>toca la pantalla cuando la tengas clara</div>
-<div id="card"></div>
-<div id="dot"></div>
-<div id="exit" title="Doble toque para salir"></div>
+<canvas id="parts"></canvas>
+<div id="wait"><div class="float" id="floatCard"></div><p id="waitTxt"></p></div>
+<div id="cw"></div>
+<div id="exit" title="Mantén 2 s o doble toque para salir"></div>
+<div id="peekZone"><div id="dot"></div></div>
+<div id="peek"></div>
 </div>
 
 <script>
@@ -115,118 +198,294 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 const SVC='6e40fff0-b5a3-f393-e0a9-e50e24dcca9e',WR='6e400002-b5a3-f393-e0a9-e50e24dcca9e',NT='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 const SUITS=[['♠','Picas',0],['♥','Corazones',1],['♣','Tréboles',0],['♦','Diamantes',1]];
 const VAL=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const VALN=['As','Dos','Tres','Cuatro','Cinco','Seis','Siete','Ocho','Nueve','Diez','Jota','Reina','Rey'];
+const SIMV=[[1,0,0],[-1,0,0],[0,1,0],[0,0,1]];
+const DEF={thr:.3,strong:.9,rst:2,hold:1200,gap:1500,valMode:'n',revMode:'tap',revDelay:3,revGesture:'giro',effect:'giro',waitStyle:'dorso',waitText:'Piensa en tu carta…\ntoca la pantalla cuando la tengas clara',sound:false,vib:true};
+const DOTS={idle:'#100810',count:'#0d1020',off:'#1d0a0a',s0:'#16101f',s1:'#200d12',s2:'#0e1a12',s3:'#1d170b'};
+const DOTN={idle:'Sin carta',count:'Contando toques',off:'Anillo desconectado',s0:'Guardada ♠',s1:'Guardada ♥',s2:'Guardada ♣',s3:'Guardada ♦'};
 const $=id=>document.getElementById(id);
-let dev=null,wch=null,lastData=0,keep=null,count=0,rateT=performance.now();
-let g=[0,0,0],magAvg=0,lastTap=0,taps=0,seqSuit=-1,seqTimer=null,idleTimer=null,card=null,simPose=-1,burst=[];
-let phase=0,stillPose=-1,stillSince=0,armed=true,lastFixed=-1;
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+let S=Object.assign({},DEF);
+try{Object.assign(S,JSON.parse(localStorage.getItem('anilloAjustes'))||{})}catch(e){}
+const saveS=()=>{try{localStorage.setItem('anilloAjustes',JSON.stringify(S))}catch(e){}};
 let cal=[null,null,null,null];
-try{cal=JSON.parse(localStorage.getItem('anilloCal'))||cal}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('anilloCal'));if(Array.isArray(c)&&c.length===4)cal=c}catch(e){}
+const saveCal=()=>{try{localStorage.setItem('anilloCal',JSON.stringify(cal))}catch(e){}};
 
-$('axes').innerHTML=['X','Y','Z'].map((a,i)=>`<div class="ax"><span>${a}</span><div class="track"><i id="t${i}"></i></div><b id="v${i}">0</b></div>`).join('');
-$('suits').innerHTML=SUITS.map((s,i)=>`<button data-i="${i}" class="${s[2]?'red':''}"><big>${s[0]}</big><span>${s[1]}</span><small id="c${i}">sin guardar</small></button>`).join('');
-const paintCal=()=>cal.forEach((c,i)=>{$('c'+i).textContent=c?'guardado':'sin guardar';document.querySelector(`.suits [data-i="${i}"]`).classList.toggle('set',!!c)});
-paintCal();
-const sl=(id,f)=>{const u=()=>$(id+'V').textContent=f($(id).value);$(id).oninput=u;u()};
-sl('thr',v=>v);sl('hold',v=>v+' ms');sl('gap',v=>v+' ms');
+let dev=null,wch=null,connected=false,manualOff=false,retry=0,retryT=null,keep=null,batT=null,lastData=0,count=0,rateT=performance.now();
+let g=[0,0,0],magAvg=0,lastTap=0,pend=null,act=[],ref=null,turnT=0,strongT=[];
+let phase=0,seqSuit=-1,steps=[],seqTimer=null,idleTimer=null,card=null;
+let stillPose=-1,stillSince=0,armed=true,lastFixed=-1,calib=null;
+let onStage=false,revealed=false,revTimer=null,wasFull=false;
 
+/* ---------- utilidades ---------- */
+const norm=v=>{const m=Math.hypot(...v)||1;return v.map(x=>x/m)};
+const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot3(norm(a),norm(b)))))*180/Math.PI;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const status=(t,c)=>{$('st').textContent=t;$('st').className=c};
 function cmd(hex){const b=new Uint8Array(16);hex.match(/../g).forEach((h,i)=>b[i]=parseInt(h,16));let s=0;for(let i=0;i<15;i++)s+=b[i];b[15]=s&255;return b}
 const s12=(a,b)=>{let v=(a<<4)|(b&15);if(v&2048)v-=4096;return v};
-const norm=v=>{const m=Math.hypot(...v)||1;return v.map(x=>x/m)};
-const status=(t,on)=>{$('st').textContent=t;$('st').className=on?'on':'off'};
+async function send(hex){if(wch&&connected)try{await(wch.writeValueWithoutResponse?wch.writeValueWithoutResponse(cmd(hex)):wch.writeValue(cmd(hex)))}catch(e){}}
 
-async function send(hex){if(wch)try{await(wch.writeValueWithoutResponse?wch.writeValueWithoutResponse(cmd(hex)):wch.writeValue(cmd(hex)))}catch(e){}}
+/* ---------- aviso iPhone ---------- */
+const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(!navigator.bluetooth){$('ios').classList.add('on');$('ios').textContent=iOS?'En iPhone y iPad, Safari y Chrome no tienen Web Bluetooth, así que no pueden conectar con el anillo. Usa Chrome en un Android o en un ordenador, o en iPhone la app Bluefy (gratis en la App Store) abriendo esta misma dirección. Mientras, puedes ensayar con el teclado.':'Este navegador no tiene Web Bluetooth. Usa Chrome o Edge en Android o en un ordenador. Mientras, puedes ensayar con el teclado.'}
 
+/* ---------- interfaz fija ---------- */
+$('axes').innerHTML=['X','Y','Z'].map((a,i)=>`<div class="ax"><span>${a}</span><div class="track"><i id="t${i}"></i></div><b id="v${i}">0</b></div>`).join('');
+$('suits').innerHTML=SUITS.map((s,i)=>`<button data-i="${i}" class="${s[2]?'red':''}"><big>${s[0]}</big><span>${s[1]}</span><small id="c${i}">sin guardar</small></button>`).join('');
+$('legend').innerHTML=Object.keys(DOTS).map(k=>`<span><i style="background:${boost(DOTS[k])}"></i>${DOTN[k]}</span>`).join('');
+function boost(h){return '#'+[1,3,5].map(i=>Math.min(255,parseInt(h.substr(i,2),16)*6).toString(16).padStart(2,'0')).join('')}
+
+/* ---------- ajustes ---------- */
+const UNIT={hold:' ms',gap:' ms',revDelay:' s'};
+function bindSettings(){document.querySelectorAll('[data-k]').forEach(el=>{
+ const k=el.dataset.k;
+ if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];
+ const lab=$(el.id+'V');const show=()=>{if(lab)lab.textContent=el.value+(UNIT[k]||'')};show();
+ el.oninput=el.onchange=()=>{S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;show();saveS();if(k==='waitText'||k==='waitStyle')paintWait()};
+})}
+bindSettings();
+$('bDefaults').onclick=()=>{S=Object.assign({},DEF);saveS();bindSettings();paintWait()};
+
+/* ---------- calibración ---------- */
+function paintCal(){cal.forEach((c,i)=>{$('c'+i).textContent=calib&&calib.i===i?'midiendo…':c?'guardado':'sin guardar';const b=document.querySelector(`.suits [data-i="${i}"]`);b.classList.toggle('set',!!c);b.classList.toggle('busy',!!(calib&&calib.i===i))});compareCal()}
+function compareCal(){const out=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){if(!cal[i]||!cal[j])continue;const a=Math.round(ang(cal[i],cal[j]));out.push(`<li class="${a<35?'bad':'ok'}">${SUITS[i][0]} y ${SUITS[j][0]}: ${a}° de diferencia${a<35?' — demasiado parecidas, riesgo de confundirlas':''}</li>`)}$('calInfo').innerHTML=out.join('')}
+document.querySelectorAll('.suits button').forEach(b=>b.onclick=()=>{
+ const i=+b.dataset.i;
+ if(performance.now()-lastData>2000){cal[i]=SIMV[i];saveCal();$('calMsg').textContent='Sin datos del anillo: guardada una postura de prueba para ensayar con teclado.';paintCal();return}
+ calib={i,t0:performance.now(),acc:[0,0,0],n:0,moved:0};$('calMsg').textContent=`Mantén la mano quieta en la postura de ${SUITS[i][1]}…`;paintCal();
+});
+function finishCal(){const c=calib;calib=null;
+ if(c.n<3)$('calMsg').textContent='No llegan datos suficientes del anillo. Repite.';
+ else if(c.moved>c.n*.3)$('calMsg').textContent=`Te has movido durante la medida de ${SUITS[c.i][1]}. Repite con la mano quieta.`;
+ else{cal[c.i]=norm(c.acc);saveCal();$('calMsg').textContent=`${SUITS[c.i][1]} guardado (media de ${c.n} lecturas).`}
+ paintCal()}
+$('bCalDel').onclick=()=>{cal=[null,null,null,null];saveCal();$('calMsg').textContent='Calibración borrada.';paintCal()};
+paintCal();
+function nearest(v){let best=-1,bd=.8;const n=norm(v);cal.forEach((c,i)=>{if(!c)return;const d=dot3(c,n);if(d>bd){bd=d;best=i}});return best}
+
+/* ---------- Bluetooth ---------- */
 $('bConn').onclick=async()=>{
- if(!navigator.bluetooth){status('Este navegador no tiene Web Bluetooth (usa Chrome o Edge)',0);return}
+ if(!navigator.bluetooth){$('ios').scrollIntoView({behavior:'smooth'});return}
  try{
-  dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC]});
-  status('Conectando…',0);
-  dev.addEventListener('gattserverdisconnected',()=>{status('Desconectado',0);clearInterval(keep);$('bStop').disabled=true});
-  const srv=await dev.gatt.connect();const s=await srv.getPrimaryService(SVC);
-  wch=await s.getCharacteristic(WR);const n=await s.getCharacteristic(NT);
-  await n.startNotifications();n.addEventListener('characteristicvaluechanged',e=>onPkt(new Uint8Array(e.target.value.buffer)));
-  await send('a104');status('Conectado: '+(dev.name||'anillo'),1);$('bStop').disabled=false;
-  keep=setInterval(()=>{if(performance.now()-lastData>2500)send('a104')},2500);
- }catch(e){status('No se pudo conectar: '+e.message,0)}
+  const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC]});
+  if(dev&&dev!==d){manualOff=true;try{dev.gatt.disconnect()}catch(e){}}
+  dev=d;manualOff=false;retry=0;
+  dev.addEventListener('gattserverdisconnected',onDisc);
+  status('Conectando…','wait');await setup();
+ }catch(e){status('No se pudo conectar: '+e.message,'off')}
 };
-$('bStop').onclick=async()=>{clearInterval(keep);await send('a102');try{dev.gatt.disconnect()}catch(e){}};
+async function setup(){
+ const srv=await dev.gatt.connect();const s=await srv.getPrimaryService(SVC);
+ wch=await s.getCharacteristic(WR);const n=await s.getCharacteristic(NT);
+ await n.startNotifications();n.addEventListener('characteristicvaluechanged',e=>onPkt(new Uint8Array(e.target.value.buffer)));
+ connected=true;retry=0;clearTimeout(retryT);
+ await send('a104');send('03');
+ status('Conectado: '+(dev.name||'anillo'),'on');$('bStop').disabled=false;
+ clearInterval(keep);keep=setInterval(()=>{if(performance.now()-lastData>2500)send('a104')},2500);
+ clearInterval(batT);batT=setInterval(()=>send('03'),60000);
+ dotState();wake();
+}
+function onDisc(){
+ connected=false;clearInterval(keep);clearInterval(batT);dotState();wake();
+ if(manualOff){status('Desconectado','off');$('bStop').disabled=true;return}
+ clearTimeout(retryT);
+ if(retry>=6){status('No se pudo reconectar. Pulsa «Conectar anillo».','off');return}
+ const w=[1,2,4,8,15,30][retry]*1000;retry++;
+ status(`Conexión perdida. Reintento ${retry}/6 en ${w/1000} s…`,'wait');
+ retryT=setTimeout(async()=>{status(`Reconectando (intento ${retry}/6)…`,'wait');try{await setup()}catch(e){onDisc()}},w);
+}
+$('bStop').onclick=async()=>{manualOff=true;clearTimeout(retryT);await send('a102');try{dev.gatt.disconnect()}catch(e){}connected=false;status('Desconectado','off');$('bStop').disabled=true;dotState();wake()};
 
 function onPkt(b){
  $('raw').textContent='Último paquete: '+[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+ if(b[0]===0x03&&b[1]<=100){$('bat').textContent=`Batería: ${b[1]} %${b[2]?' (cargando)':''}`;return}
  if(b[0]!==0xa1||b[1]!==3)return;
  lastData=performance.now();
- sample([s12(b[6],b[7]),s12(b[2],b[3]),s12(b[4],b[5])]);
+ sample([s12(b[6],b[7]),s12(b[2],b[3]),s12(b[4],b[5])],lastData);
 }
 
-function sample(a){
+/* ---------- procesado del sensor ---------- */
+function sample(a,now){
  count++;
- const m=Math.hypot(...a);
- if(!magAvg)magAvg=m;
- magAvg+=(m-magAvg)*.02;
+ const m=Math.hypot(...a);if(!magAvg)magAvg=m;
+ const dv=Math.abs(m-magAvg)/(magAvg||1);
+ magAvg+=(m-magAvg)*(dv<.3?.02:.002);
  g=g.map((x,i)=>x+(a[i]-x)*.25);
- const dev=Math.abs(m-magAvg)/(magAvg||1);
- const now=performance.now();
- const isTap=dev>+$('thr').value&&now-lastTap>160;
- if(isTap){lastTap=now;tap(now)}
- const p=nearest(g),still=dev<.08&&now-lastTap>300;
- if(phase===0){
-  if(!armed&&(p!==lastFixed||dev>.25))armed=true;
+ hits(dv,now);
+ const o=norm(g);
+ if(calib){if(dv>.12)calib.moved++;calib.acc=calib.acc.map((x,i)=>x+o[i]);calib.n++;if(now-calib.t0>=1000)finishCal()}
+ turnCheck(o,now);
+ if(phase===0&&inputOpen()){
+  const p=nearest(g),still=dv<.08&&now-lastTap>300;
+  if(!armed&&(p!==lastFixed||dv>.25))armed=true;
   if(!still||p<0||p!==stillPose){stillPose=still?p:-1;stillSince=now}
-  else if(armed&&now-stillSince>=+$('hold').value)fixSuit(p);
+  else if(armed&&now-stillSince>=S.hold)fixSuit(p);
  }
  a.forEach((v,i)=>{const q=Math.max(-50,Math.min(50,v/(magAvg||1)*50));const t=$('t'+i);t.style.left=(q<0?50+q:50)+'%';t.style.width=Math.abs(q)+'%';$('v'+i).textContent=v});
- $('pose').textContent=poseName(g);
+ $('pose').textContent=cal.some(Boolean)?(p=>p<0?'ninguna':SUITS[p][0]+' '+SUITS[p][1])(nearest(g)):'calibra primero';
 }
-
-function nearest(v){let best=-1,bd=.8;const n=norm(v);cal.forEach((c,i)=>{if(!c)return;const d=c[0]*n[0]+c[1]*n[1]+c[2]*n[2];if(d>bd){bd=d;best=i}});return best}
-const poseName=v=>{if(!cal.some(Boolean)&&simPose<0)return 'calibra primero';const i=simPose>=0?simPose:nearest(v);return i<0?'ninguna':SUITS[i][0]+' '+SUITS[i][1]};
-
-function fixSuit(i){
- phase=1;seqSuit=i;taps=0;armed=false;lastFixed=i;burst=[];lastTap=performance.now();
- $('seq').textContent='Palo fijado: '+SUITS[i][0]+' · ahora los toques';
- $('dot').classList.add('suit');
- clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(phase===1&&taps===0)resetSeq('Sin toques: palo soltado')},8000);
+function hits(dv,now){
+ act.push([now,dv>S.thr*.7]);while(act.length&&now-act[0][0]>1500)act.shift();
+ if(act.length>8&&now-act[0][0]>1400&&act.filter(x=>x[1]).length/act.length>.6){act=[];pend=null;ev('reset',now);return}
+ if(pend){pend.max=Math.max(pend.max,dv);if(now-pend.t>=60){const v=pend.max;pend=null;const st=Math.max(S.strong,S.thr+.05),rs=Math.max(S.rst,st+.1);ev(v>=rs?'reset':v>=st?'strong':'tap',now)}}
+ else if(dv>S.thr&&now-lastTap>110){pend={t:now,max:dv};lastTap=now}
 }
-function tap(now){
- const led=$('tapLed');led.classList.add('hit');setTimeout(()=>led.classList.remove('hit'),120);
+function turnCheck(o,now){
+ if(!ref){ref=o;return}
+ const a=ang(o,ref);
+ if(!turnT){if(a>100)turnT=now;else ref=norm(ref.map((x,i)=>x+(o[i]-x)*.03))}
+ else if(a<45){turnT=0;ev('turn',now)}
+ else if(now-turnT>1200){turnT=0;ref=o}
+}
+const inputOpen=()=>!calib&&!(onStage&&card&&!revealed);
+
+/* ---------- gestos → lógica ---------- */
+function led(t){const l=$('tapLed');l.className='led '+t;clearTimeout(l._t);l._t=setTimeout(()=>l.className='led',160)}
+function ev(type,now){
+ if(type!=='turn')led(type);
+ if(type==='reset'){
+  if(phase===1)resetSeq('Reiniciado: empieza de nuevo');
+  else if(onStage&&card&&!revealed){card=null;$('seq').textContent='Carta borrada';$('steps').textContent='';dotState()}
+  return}
+ if(onStage&&card&&!revealed&&S.revMode==='ring'){
+  if(S.revGesture==='giro'&&type==='turn'){reveal();return}
+  if(S.revGesture==='2f'&&type==='strong'){strongT=strongT.filter(t=>now-t<1000);strongT.push(now);if(strongT.length>=2){strongT=[];reveal()}}
+  return}
  if(phase!==1)return;
- burst=burst.filter(t=>now-t<1000);burst.push(now);
- if(burst.length>6){resetSeq('Sacudida: empieza de nuevo');burst=[];return}
- taps++;clearTimeout(idleTimer);
- if(taps>13){resetSeq('Más de 13: empieza de nuevo');return}
- $('seq').textContent=SUITS[seqSuit][0]+' · '+taps+' toque'+(taps>1?'s':'');
- clearTimeout(seqTimer);seqTimer=setTimeout(lock,+$('gap').value);
+ if(type==='turn'){undo();return}
+ const inc=S.valMode==='5'&&type==='strong'?5:1;
+ if(sum(steps)+inc>13){resetSeq('Más de 13: empieza de nuevo');return}
+ steps.push(inc);clearTimeout(idleTimer);showCount();
+ clearTimeout(seqTimer);seqTimer=setTimeout(lock,S.gap);
 }
-function lock(){card={s:seqSuit,v:taps-1};phase=0;taps=0;$('seq').textContent='Guardada: '+VAL[card.v]+' '+SUITS[card.s][0];$('dot').classList.remove('suit');$('dot').classList.add('ready')}
-function resetSeq(msg){clearTimeout(seqTimer);clearTimeout(idleTimer);phase=0;taps=0;seqSuit=-1;$('dot').classList.remove('suit');$('seq').textContent=msg||'—'}
+function showCount(){const t=sum(steps);$('seq').textContent=SUITS[seqSuit][0]+' · '+(t?VAL[t-1]+' ('+t+')':'ahora los toques');$('steps').textContent=steps.length?steps.join(' + ')+' = '+t:'Palo fijado: '+SUITS[seqSuit][1]}
+function fixSuit(i){
+ phase=1;seqSuit=i;steps=[];armed=false;lastFixed=i;lastTap=performance.now();ref=null;turnT=0;
+ showCount();dotState();
+ clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(phase===1&&!steps.length)resetSeq('Sin toques: palo soltado')},8000);
+}
+function undo(){if(!steps.length)return;steps.pop();showCount();clearTimeout(seqTimer);
+ if(steps.length)seqTimer=setTimeout(lock,S.gap);else{clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(phase===1&&!steps.length)resetSeq('Sin toques: palo soltado')},8000)}}
+function lock(){
+ const t=sum(steps);if(phase!==1||!t)return;
+ card={s:seqSuit,v:t-1};phase=0;steps=[];clearTimeout(idleTimer);
+ $('seq').textContent='Guardada: '+VAL[card.v]+' '+SUITS[card.s][0];$('steps').textContent=VALN[card.v]+' de '+SUITS[card.s][1];
+ dotState();
+ if(onStage)showWaiting();
+}
+function resetSeq(msg){clearTimeout(seqTimer);clearTimeout(idleTimer);phase=0;steps=[];seqSuit=-1;$('seq').textContent=msg||'—';$('steps').textContent='';dotState()}
+$('bReset').onclick=()=>{card=null;resetSeq()};
 
-document.querySelectorAll('.suits button').forEach(b=>b.onclick=()=>{
- const i=+b.dataset.i;if(simPose>=0&&!count){cal[i]=[[1,0,0],[0,1,0],[0,0,1],[-1,0,0]][i]}else cal[i]=norm(g);
- try{localStorage.setItem('anilloCal',JSON.stringify(cal))}catch(e){}paintCal();
+/* ---------- punto secreto ---------- */
+function dotState(){const k=dev&&!connected&&!manualOff?'off':phase===1?'count':card?'s'+card.s:'idle';$('dot').style.background=DOTS[k];$('dot').dataset.k=k}
+
+/* ---------- pantalla encendida ---------- */
+let wl=null;
+async function wake(){
+ if(!('wakeLock' in navigator))return;
+ if(!(connected||onStage)){if(wl){wl.release().catch(()=>{});wl=null}return}
+ if(wl&&!wl.released)return;
+ try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wl=null;wake()}});
+
+/* ---------- dibujo de cartas ---------- */
+const COL=s=>SUITS[s][2]?'#c8102e':'#141414';
+const LAY={2:[[50,24],[50,116]],3:[[50,24],[50,70],[50,116]],4:[[32,24],[68,24],[32,116],[68,116]],5:[[32,24],[68,24],[50,70],[32,116],[68,116]],6:[[32,24],[68,24],[32,70],[68,70],[32,116],[68,116]],7:[[32,24],[68,24],[50,47],[32,70],[68,70],[32,116],[68,116]],8:[[32,24],[68,24],[50,47],[32,70],[68,70],[50,93],[32,116],[68,116]],9:[[32,24],[68,24],[32,55],[68,55],[50,70],[32,85],[68,85],[32,116],[68,116]],10:[[32,24],[68,24],[50,40],[32,55],[68,55],[32,85],[68,85],[50,100],[32,116],[68,116]]};
+function pip(x,y,s,sz,i){const r=y>70?` transform="rotate(180 ${x} ${y})"`:'';return `<g${r}><text class="pp" style="animation-delay:${(.5+i*.14).toFixed(2)}s" x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" dominant-baseline="central">${s}</text></g>`}
+function face(v,s,sy,c){
+ const hat=v===13?'<path d="M38 34 L41 22 L45.5 30 L50 18 L54.5 30 L59 22 L62 34 Z" fill="#e0b43a" stroke="#141414" stroke-width=".8"/>':v===12?'<path d="M39 34 Q44 22 50 20 Q56 22 61 34 Z" fill="#e0b43a" stroke="#141414" stroke-width=".8"/><circle cx="50" cy="24" r="2" fill="'+c+'"/>':'<path d="M40 34 Q50 20 60 34 Z" fill="#2b4ea2" stroke="#141414" stroke-width=".8"/><circle cx="60" cy="31" r="2.4" fill="#e0b43a"/>';
+ const half=`<g class="pp" style="animation-delay:.5s">${hat}<circle cx="50" cy="41" r="7.5" fill="#f3dcc2" stroke="#141414" stroke-width=".8"/><path d="M35 70 L38 53 Q50 47 62 53 L65 70 Z" fill="${c}" stroke="#141414" stroke-width=".8"/><path d="M44 53 L50 62 L56 53" fill="none" stroke="#e0b43a" stroke-width="2"/><rect x="31" y="58" width="9" height="12" rx="2" fill="#2b4ea2"/><text x="57" y="64" font-size="9" fill="#fff" text-anchor="middle" dominant-baseline="central">${sy}</text></g>`;
+ return `<rect class="edge" x="21" y="17" width="58" height="106" rx="3" fill="#fbf4e4" stroke="${c}" stroke-width="1.2"/>${half}<g transform="rotate(180 50 70)">${half}</g><line x1="21" y1="70" x2="79" y2="70" stroke="${c}" stroke-width=".6"/>`;
+}
+function cardSVG(cd){
+ const v=cd.v+1,s=SUITS[cd.s][0],c=COL(cd.s),lab=VAL[cd.v];
+ let body;
+ if(v===1)body=pip(50,70,s,58,0);
+ else if(v<=10)body=LAY[v].map((p,i)=>pip(p[0],p[1],s,v>8?15:17,i)).join('');
+ else body=face(v,lab,s,c);
+ const corner=`<text x="9" y="13" font-size="12" font-weight="700" text-anchor="middle" font-family="Georgia,serif">${lab}</text><text x="9" y="25" font-size="10" text-anchor="middle">${s}</text>`;
+ return `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" fill="${c}" role="img" aria-label="${VALN[cd.v]} de ${SUITS[cd.s][1]}"><rect class="edge" x=".5" y=".5" width="99" height="139" rx="7" fill="#fff" stroke="#ccc"/>${corner}<g transform="rotate(180 50 70)">${corner}</g>${body}</svg>`;
+}
+const BACK=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="bp" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#7a1230"/><rect width="5" height="5" fill="#962044"/></pattern></defs><rect x=".5" y=".5" width="99" height="139" rx="7" fill="#fff"/><rect x="6" y="6" width="88" height="128" rx="4" fill="url(#bp)"/><circle cx="50" cy="70" r="16" fill="#7a1230" stroke="#f3d9a4" stroke-width="1.5"/><text x="50" y="70" font-size="16" fill="#f3d9a4" text-anchor="middle" dominant-baseline="central">✦</text></svg>`;
+$('floatCard').innerHTML=BACK;
+
+/* ---------- modo actuación ---------- */
+const stage=$('stage'),cw=$('cw');
+function paintWait(){$('waitTxt').textContent=S.waitText;$('floatCard').style.display=S.waitStyle==='dorso'?'':'none';parts()}
+function showWaiting(){revealed=false;clearTimeout(revTimer);revTimer=null;cw.className='';cw.innerHTML='';$('wait').style.display='';paintWait()}
+function reveal(){
+ if(!card||revealed)return;revealed=true;clearTimeout(revTimer);revTimer=null;
+ $('wait').style.display='none';parts();
+ cw.innerHTML=`<div class="inner"><div class="face">${cardSVG(card)}</div><div class="back">${BACK}</div></div>`;
+ cw.className='on'+(RM?'':' fx-'+S.effect);
+ chime();if(S.vib&&navigator.vibrate)try{navigator.vibrate([80,60,160])}catch(e){}
+}
+function openStage(){
+ onStage=true;showWaiting();stage.classList.add('on');unlockAudio();
+ try{if(stage.requestFullscreen)stage.requestFullscreen().then(()=>wasFull=true).catch(()=>{})}catch(e){}
+ wake();dotState();
+}
+function closeStage(){
+ onStage=false;stage.classList.remove('on');clearTimeout(revTimer);parts();
+ try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ wasFull=false;wake();
+}
+$('bShow').onclick=openStage;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&wasFull&&onStage){wasFull=false;closeStage()}});
+stage.addEventListener('click',()=>{
+ if(!card||revealed)return;
+ if(S.revMode==='tap')reveal();
+ else if(S.revMode==='delay'){if(!revTimer)revTimer=setTimeout(reveal,S.revDelay*1000)}
 });
+function longPress(el,ms,fn){let t=null;
+ el.addEventListener('pointerdown',e=>{e.stopPropagation();clearTimeout(t);t=setTimeout(fn,ms)});
+ ['pointerup','pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,()=>clearTimeout(t)));
+ el.addEventListener('click',e=>e.stopPropagation());
+ el.addEventListener('contextmenu',e=>e.preventDefault())}
+longPress($('exit'),2000,closeStage);
+$('exit').addEventListener('dblclick',e=>{e.stopPropagation();closeStage()});
+longPress($('peekZone'),2000,()=>{const p=$('peek');p.textContent=card?VAL[card.v]+SUITS[card.s][0]:phase===1?'…':'—';p.classList.add('on');setTimeout(()=>p.classList.remove('on'),1000)});
 
-$('bReset').onclick=()=>{card=null;$('dot').classList.remove('ready');resetSeq()};
+/* ---------- partículas ---------- */
+let raf=0,P=[];
+function parts(){
+ const cv=$('parts'),ctx=cv.getContext&&cv.getContext('2d');
+ const run=onStage&&!revealed&&S.waitStyle==='part'&&!RM&&ctx;
+ cancelAnimationFrame(raf);
+ if(!run){if(ctx)ctx.clearRect(0,0,cv.width,cv.height);return}
+ const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;
+ if(!P.length)P=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.8,s:.0003+Math.random()*.0008,a:Math.random()*6}));
+ const step=()=>{ctx.clearRect(0,0,W,H);P.forEach(p=>{p.y-=p.s;p.a+=.01;if(p.y<0){p.y=1;p.x=Math.random()}ctx.fillStyle=`rgba(220,190,235,${.25+.25*Math.sin(p.a)})`;ctx.beginPath();ctx.arc(p.x*W+Math.sin(p.a)*8,p.y*H,p.r,0,7);ctx.fill()});raf=requestAnimationFrame(step)};
+ step();
+}
 
-const stage=$('stage'),cEl=$('card');
-$('bShow').onclick=()=>{cEl.style.display='none';$('hint').style.display='';stage.classList.add('on');try{stage.requestFullscreen&&stage.requestFullscreen().catch(()=>{})}catch(e){}};
-stage.onclick=e=>{
- if(e.target.id==='exit')return;
- if(!card||cEl.style.display==='block')return;
- const s=SUITS[card.s],v=VAL[card.v];
- cEl.className=s[2]?'red':'';
- cEl.innerHTML=`<div class="c tl">${v}<br>${s[0]}</div><div class="mid">${s[0]}</div><div class="c br">${v}<br>${s[0]}</div>`;
- $('hint').style.display='none';cEl.style.display='block';
-};
-$('exit').ondblclick=()=>{stage.classList.remove('on');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+/* ---------- sonido ---------- */
+let ac=null;
+function unlockAudio(){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function chime(){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[523,659,784,1047].forEach((f,i)=>{const o=ac.createOscillator(),gn=ac.createGain(),s=t+i*.13;o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(0,s);gn.gain.linearRampToValueAtTime(.16,s+.02);gn.gain.exponentialRampToValueAtTime(.001,s+1);o.connect(gn).connect(ac.destination);o.start(s);o.stop(s+1.05)})}catch(e){}}
 
+/* ---------- teclado (simulación) ---------- */
 document.addEventListener('keydown',e=>{
- if(e.target.tagName==='INPUT')return;
- if('1234'.includes(e.key)&&e.key){simPose=+e.key-1;$('pose').textContent=poseName(g);fixSuit(simPose)}
- if(e.code==='Space'){e.preventDefault();lastTap=performance.now();tap(lastTap)}
- if(e.key==='Escape')$('exit').ondblclick();
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ const now=performance.now(),k=e.key.toLowerCase();
+ if('1234'.includes(e.key)&&e.key.length===1){if(phase===0&&inputOpen())fixSuit(+e.key-1)}
+ else if(e.code==='Space'){e.preventDefault();lastTap=now;ev('tap',now)}
+ else if(k==='f'){lastTap=now;ev('strong',now)}
+ else if(k==='g')ev('turn',now);
+ else if(k==='r')ev('reset',now);
+ else if(e.key==='Escape'&&onStage)closeStage();
 });
 
-setInterval(()=>{const n=performance.now();$('rate').textContent=Math.round(count*1000/(n-rateT));count=0;rateT=n},1000);
+/* ---------- señal ---------- */
+setInterval(()=>{const n=performance.now(),r=Math.round(count*1000/(n-rateT));count=0;rateT=n;$('rate').textContent=r;$('rateP').className='pill '+(!connected?'none':r>=10?'good':'low')},1000);
+
+paintWait();dotState();
+window.__anillo={svg:cardSVG,feed:(a,t)=>{lastData=t;sample(a,t)},cal:()=>cal,get card(){return card},get phase(){return phase},get steps(){return steps},get revealed(){return revealed},get onStage(){return onStage},S};
 }
 </script>
 </body>
