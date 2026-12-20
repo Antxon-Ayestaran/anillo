@@ -46,6 +46,9 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 #st{font-weight:600}#st.on{color:var(--ok)}#st.off{color:var(--acc)}#st.wait{color:var(--warn)}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:#1a0920;border:1px solid var(--line);font-size:14px;font-weight:600}
 #rateP.good{border-color:var(--ok);color:var(--ok)}#rateP.low{border-color:var(--warn);color:var(--warn)}#rateP.none{color:var(--mute)}
+#sensP.on{border-color:var(--ok);color:var(--ok)}#sensP.off{color:var(--mute)}#sensP.stall{border-color:var(--acc);color:var(--acc)}
+#bat.low{border-color:var(--acc);color:var(--acc)}
+#warn{color:var(--warn);font-size:14px;min-height:1.3em;margin:8px 0 0}
 </style>
 <section>
 <h2>1. Conectar el anillo</h2>
@@ -55,10 +58,13 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 <span id="st" class="off">Sin conectar</span>
 </div>
 <div class="row" style="margin-top:10px">
+<span class="pill off" id="sensP">Sensores: apagados</span>
+<button id="bSens" disabled>Encender sensores</button>
 <span class="pill" id="rateP">Señal: <b id="rate">0</b> muestras/s</span>
 <span class="pill" id="bat">Batería: —</span>
 </div>
-<p class="mute">Busca un nombre que acabe en tu código, p. ej. «…_8B00». Si se corta, la página intenta reconectar sola.</p>
+<p id="warn" role="status"></p>
+<p class="mute">Busca un nombre que acabe en tu código, p. ej. «…_8B00». Al conectar, el anillo queda en reposo (sensores y luces apagados). Los sensores se encienden solos al calibrar y en el modo actuación, o con el botón. Si se corta, la página intenta reconectar sola.</p>
 <code id="raw">Último paquete: —</code>
 </section>
 
@@ -107,7 +113,7 @@ kbd{background:#1a0920;border:1px solid var(--line);border-radius:5px;padding:0 
 <p class="mute"><b>Paso 1, palo:</b> postura quieta hasta que se fije. <b>Paso 2, valor:</b> con la mano libre, toques de 1 a 13 (o con «toque fuerte = 5» si lo activas). <b>Deshacer:</b> gira la muñeca (palma arriba y vuelta). <b>Reiniciar:</b> un golpe muy fuerte o sacudir la mano más de 1,5 s.</p>
 <div id="seq">—</div>
 <div id="steps"></div>
-<div class="row" style="margin-top:10px"><button class="main" id="bShow">Modo actuación</button><button id="bReset">Borrar carta</button></div>
+<div class="row" style="margin-top:10px"><button class="main" id="bShow">Modo actuación</button><button id="bReset">Borrar carta</button><button id="bSens2">Encender sensores para ensayar</button></div>
 <p class="mute">Sin anillo, con teclado: <kbd>1</kbd>–<kbd>4</kbd> fija palo · <kbd>espacio</kbd> toque · <kbd>F</kbd> toque fuerte · <kbd>G</kbd> giro de muñeca · <kbd>R</kbd> golpe de reinicio · <kbd>Esc</kbd> salir.</p>
 </section>
 
@@ -117,7 +123,7 @@ kbd{background:#1a0920;border:1px solid var(--line);border-radius:5px;padding:0 
 .f input[type=range]{width:100%;accent-color:var(--acc)}
 .f select,.f textarea{width:100%}
 textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:70px}
-.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{flex:none;width:22px;height:22px;accent-color:var(--acc)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;margin-right:5px;outline:1px solid #555}
 </style>
@@ -136,12 +142,17 @@ textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);bord
 <div class="f"><label for="k_effect">Efecto de revelación</label><select id="k_effect" data-k="effect"><option value="giro">La carta se da la vuelta</option><option value="niebla">Aparece despacio desde la niebla</option><option value="dibujo">Se dibuja poco a poco</option></select></div>
 <div class="f"><label for="k_waitStyle">Pantalla de espera</label><select id="k_waitStyle" data-k="waitStyle"><option value="dorso">Dorso de carta flotando</option><option value="part">Partículas suaves</option><option value="nada">Solo texto</option></select></div>
 <div class="f"><label for="k_waitText">Texto de espera</label><textarea id="k_waitText" data-k="waitText"></textarea></div>
+<div class="f"><label for="k_sensMode">Modo de sensores</label><select id="k_sensMode" data-k="sensMode"><option value="auto">Armado/Reposo: encender solo cuando hace falta (recomendado)</option><option value="siempre">Siempre encendidos mientras esté conectado (gasta más)</option></select></div>
+<div class="f"><label for="k_idleMin">Apagar sensores tras inactividad: <span class="v" id="k_idleMinV"></span></label><input type="range" id="k_idleMin" data-k="idleMin" min="0.5" max="10" step="0.5"></div>
+<label class="chk"><input type="checkbox" id="k_offAfterCard" data-k="offAfterCard"> En actuación, apagar sensores al guardar la carta (se vuelven a encender manteniendo 1 s la esquina superior derecha)</label>
+<label class="chk"><input type="checkbox" id="k_pauseAuto" data-k="pauseAuto"> Pausar las mediciones automáticas del anillo (pulso, SpO2, estrés, HRV) mientras esté conectado y restaurarlas al desconectar</label>
 <label class="chk"><input type="checkbox" id="k_sound" data-k="sound"> Sonido al revelar</label>
 <label class="chk"><input type="checkbox" id="k_vib" data-k="vib"> Vibrar el móvil al revelar</label>
 </div>
 <p class="mute" style="margin:14px 0 0">Punto secreto (esquina inferior derecha en el modo actuación). Colores casi negros, aquí aumentados para que los aprendas:</p>
 <div class="legend" id="legend"></div>
-<p class="mute">En actuación: mantén pulsada 2 s la esquina inferior derecha para ver la carta guardada en pequeño durante 1 s. Para salir, mantén pulsada 2 s (o doble toque) la esquina superior izquierda.</p>
+<p class="mute">En actuación: mantén pulsada 2 s la esquina inferior derecha para ver la carta guardada en pequeño durante 1 s. Mantén 1 s la esquina superior derecha para volver a encender los sensores. Para salir, mantén pulsada 2 s (o doble toque) la esquina superior izquierda.</p>
+<p class="mute">Sobre la pausa de mediciones: usa los comandos de lectura y escritura que documenta Gadgetbridge. Primero lee tu configuración, la guarda y al desconectar la restaura. Si cierras la página de golpe y no da tiempo, se restaura sola la próxima vez que conectes. También puedes cambiarlo a mano en QRing, en los ajustes de cada medición (frecuencia cardíaca, oxígeno en sangre, estrés y HRV).</p>
 <div class="row"><button id="bDefaults">Volver a los ajustes de fábrica</button></div>
 </details>
 
@@ -151,7 +162,8 @@ textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);bord
 <p><b>Se confunden los palos.</b> Mira la lista de diferencias tras calibrar: si dos posturas salen en amarillo, elige posturas más distintas (por ejemplo, gira la palma 90° más) y vuelve a calibrar. Mantén la mano totalmente quieta durante el segundo de calibración.</p>
 <p><b>No detecta los toques o cuenta de más.</b> En Ajustes, baja la sensibilidad si no los detecta, súbela si cuenta toques dobles. Mira el piloto del apartado 2: verde = toque, amarillo = fuerte, rojo = reinicio. Si salen amarillos o rojos sin querer, sube esos umbrales.</p>
 <p><b>Las barras no se mueven.</b> Copia la línea «Último paquete» y envíala para revisar el protocolo de tu anillo.</p>
-<p><b>Parpadea una luz verde en el anillo.</b> Es el sensor de pulso, que se enciende en el modo de datos que usa la página. Tápala con cinta opaca por dentro si se ve.</p>
+<p><b>Las luces del anillo brillan mucho y gasta batería.</b> El único modo documentado para leer el acelerómetro (a104) enciende también el pulso y el SpO2, y no hay comando conocido para bajar el brillo ni para enviar solo el acelerómetro. Por eso la página deja los sensores apagados salvo cuando hacen falta y los apaga al guardar la carta y tras unos minutos sin uso. Si aun así se ve la luz, tápala con cinta opaca por dentro.</p>
+<p><b>«El anillo no envía datos».</b> La página reintenta encenderlo 3 veces, con 5 s entre intentos, y luego se detiene para no reiniciar el sensor una y otra vez. Pulsa «Encender sensores» para probar de nuevo, o desconecta y vuelve a conectar.</p>
 </details>
 </main>
 
@@ -180,6 +192,7 @@ textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);bord
 .pp{transform-box:fill-box;transform-origin:center}
 #exit{position:absolute;top:0;left:0;width:80px;height:80px}
 #peekZone{position:absolute;right:0;bottom:0;width:80px;height:80px}
+#armZone{position:absolute;right:0;top:0;width:80px;height:80px}
 #dot{position:absolute;right:10px;bottom:10px;width:6px;height:6px;border-radius:50%;background:#100810}
 #peek{position:absolute;right:14px;bottom:24px;font:600 15px system-ui,sans-serif;color:#3a2d3c;display:none}
 #peek.on{display:block}
@@ -189,6 +202,7 @@ textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);bord
 <div id="wait"><div class="float" id="floatCard"></div><p id="waitTxt"></p></div>
 <div id="cw"></div>
 <div id="exit" title="Mantén 2 s o doble toque para salir"></div>
+<div id="armZone" title="Mantén 1 s para encender los sensores"></div>
 <div id="peekZone"><div id="dot"></div></div>
 <div id="peek"></div>
 </div>
@@ -200,9 +214,10 @@ const SUITS=[['♠','Picas',0],['♥','Corazones',1],['♣','Tréboles',0],['♦
 const VAL=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const VALN=['As','Dos','Tres','Cuatro','Cinco','Seis','Siete','Ocho','Nueve','Diez','Jota','Reina','Rey'];
 const SIMV=[[1,0,0],[-1,0,0],[0,1,0],[0,0,1]];
-const DEF={thr:.3,strong:.9,rst:2,hold:1200,gap:1500,valMode:'n',revMode:'tap',revDelay:3,revGesture:'giro',effect:'giro',waitStyle:'dorso',waitText:'Piensa en tu carta…\ntoca la pantalla cuando la tengas clara',sound:false,vib:true};
-const DOTS={idle:'#100810',count:'#0d1020',off:'#1d0a0a',s0:'#16101f',s1:'#200d12',s2:'#0e1a12',s3:'#1d170b'};
-const DOTN={idle:'Sin carta',count:'Contando toques',off:'Anillo desconectado',s0:'Guardada ♠',s1:'Guardada ♥',s2:'Guardada ♣',s3:'Guardada ♦'};
+const DEF={thr:.3,strong:.9,rst:2,hold:1200,gap:1500,valMode:'n',revMode:'tap',revDelay:3,revGesture:'giro',effect:'giro',waitStyle:'dorso',waitText:'Piensa en tu carta…\ntoca la pantalla cuando la tengas clara',sound:false,vib:true,sensMode:'auto',idleMin:2,offAfterCard:true,pauseAuto:false};
+const DOTS={idle:'#100810',sleep:'#0b0b0b',count:'#0d1020',off:'#1d0a0a',s0:'#16101f',s1:'#200d12',s2:'#0e1a12',s3:'#1d170b'};
+const DOTN={idle:'Sin carta, sensores encendidos',sleep:'Sin carta, sensores apagados',count:'Contando toques',off:'Desconectado o sin datos',s0:'Guardada ♠',s1:'Guardada ♥',s2:'Guardada ♣',s3:'Guardada ♦'};
+const K={stall:5000,maxKick:3,bat:180000,lowBat:20};
 const $=id=>document.getElementById(id);
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -218,6 +233,9 @@ let g=[0,0,0],magAvg=0,lastTap=0,pend=null,act=[],ref=null,turnT=0,strongT=[];
 let phase=0,seqSuit=-1,steps=[],seqTimer=null,idleTimer=null,card=null;
 let stillPose=-1,stillSince=0,armed=true,lastFixed=-1,calib=null;
 let onStage=false,revealed=false,revTimer=null,wasFull=false;
+let streaming=false,kicks=0,lastKick=0,stalled=false,lastAct=0,lastPose=-1,offWhy='',hidOn=false,lastBars=0,liveVis=true;
+let autoOrig=null,autoPaused=false;
+try{autoOrig=JSON.parse(localStorage.getItem('anilloAutoOrig'))}catch(e){}
 
 /* ---------- utilidades ---------- */
 const norm=v=>{const m=Math.hypot(...v)||1;return v.map(x=>x/m)};
@@ -240,12 +258,12 @@ $('legend').innerHTML=Object.keys(DOTS).map(k=>`<span><i style="background:${boo
 function boost(h){return '#'+[1,3,5].map(i=>Math.min(255,parseInt(h.substr(i,2),16)*6).toString(16).padStart(2,'0')).join('')}
 
 /* ---------- ajustes ---------- */
-const UNIT={hold:' ms',gap:' ms',revDelay:' s'};
+const UNIT={hold:' ms',gap:' ms',revDelay:' s',idleMin:' min'};
 function bindSettings(){document.querySelectorAll('[data-k]').forEach(el=>{
  const k=el.dataset.k;
  if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];
  const lab=$(el.id+'V');const show=()=>{if(lab)lab.textContent=el.value+(UNIT[k]||'')};show();
- el.oninput=el.onchange=()=>{S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;show();saveS();if(k==='waitText'||k==='waitStyle')paintWait()};
+ el.oninput=el.onchange=()=>{S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;show();saveS();if(k==='waitText'||k==='waitStyle')paintWait();if(k==='pauseAuto'&&connected)(S.pauseAuto?pauseAuto():restoreAuto(true));if(k==='sensMode'&&connected&&S.sensMode==='siempre')sensOn('siempre')};
 })}
 bindSettings();
 $('bDefaults').onclick=()=>{S=Object.assign({},DEF);saveS();bindSettings();paintWait()};
@@ -255,8 +273,10 @@ function paintCal(){cal.forEach((c,i)=>{$('c'+i).textContent=calib&&calib.i===i?
 function compareCal(){const out=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){if(!cal[i]||!cal[j])continue;const a=Math.round(ang(cal[i],cal[j]));out.push(`<li class="${a<35?'bad':'ok'}">${SUITS[i][0]} y ${SUITS[j][0]}: ${a}° de diferencia${a<35?' — demasiado parecidas, riesgo de confundirlas':''}</li>`)}$('calInfo').innerHTML=out.join('')}
 document.querySelectorAll('.suits button').forEach(b=>b.onclick=()=>{
  const i=+b.dataset.i;
- if(performance.now()-lastData>2000){cal[i]=SIMV[i];saveCal();$('calMsg').textContent='Sin datos del anillo: guardada una postura de prueba para ensayar con teclado.';paintCal();return}
- calib={i,t0:performance.now(),acc:[0,0,0],n:0,moved:0};$('calMsg').textContent=`Mantén la mano quieta en la postura de ${SUITS[i][1]}…`;paintCal();
+ if(!connected){cal[i]=SIMV[i];saveCal();$('calMsg').textContent='Sin anillo conectado: guardada una postura de prueba para ensayar con teclado.';paintCal();return}
+ sensOn('calibrar');
+ calib={i,t0:null,acc:[0,0,0],n:0,moved:0,ask:performance.now()};$('calMsg').textContent=`Mantén la mano quieta en la postura de ${SUITS[i][1]}…`;paintCal();
+ setTimeout(()=>{if(calib&&calib.i===i&&calib.t0===null){calib=null;$('calMsg').textContent='No llegan datos del anillo. Comprueba «Sensores» arriba y repite.';paintCal()}},4500);
 });
 function finishCal(){const c=calib;calib=null;
  if(c.n<3)$('calMsg').textContent='No llegan datos suficientes del anillo. Repite.';
@@ -268,11 +288,16 @@ paintCal();
 function nearest(v){let best=-1,bd=.8;const n=norm(v);cal.forEach((c,i)=>{if(!c)return;const d=dot3(c,n);if(d>bd){bd=d;best=i}});return best}
 
 /* ---------- Bluetooth ---------- */
+/* Comandos usados (todos documentados en colmi_r02_client, Edge Impulse o Gadgetbridge):
+   a104 = encender datos en bruto (llegan a1 01 SpO2, a1 02 PPG, a1 03 acelerómetro; enciende las luces)
+   a102 = apagar datos en bruto · 03 = batería
+   16/2c/36/38 01 = leer ajuste automático de pulso/SpO2/estrés/HRV · 16/2c/36/38 02 … = escribirlo */
+const warn=t=>{$('warn').textContent=t||''};
 $('bConn').onclick=async()=>{
  if(!navigator.bluetooth){$('ios').scrollIntoView({behavior:'smooth'});return}
  try{
   const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC]});
-  if(dev&&dev!==d){manualOff=true;try{dev.gatt.disconnect()}catch(e){}}
+  if(dev&&dev!==d){manualOff=true;await sensOff('cambio');try{dev.gatt.disconnect()}catch(e){}}
   dev=d;manualOff=false;retry=0;
   dev.addEventListener('gattserverdisconnected',onDisc);
   status('Conectando…','wait');await setup();
@@ -283,14 +308,17 @@ async function setup(){
  wch=await s.getCharacteristic(WR);const n=await s.getCharacteristic(NT);
  await n.startNotifications();n.addEventListener('characteristicvaluechanged',e=>onPkt(new Uint8Array(e.target.value.buffer)));
  connected=true;retry=0;clearTimeout(retryT);
- await send('a104');send('03');
- status('Conectado: '+(dev.name||'anillo'),'on');$('bStop').disabled=false;
- clearInterval(keep);keep=setInterval(()=>{if(performance.now()-lastData>2500)send('a104')},2500);
- clearInterval(batT);batT=setInterval(()=>send('03'),60000);
- dotState();wake();
+ const resume=streaming;streaming=false;stalled=false;
+ await send('a102');                 // por si quedó en streaming de una sesión anterior
+ await send('03');                   // batería
+ clearInterval(batT);batT=setInterval(()=>send('03'),K.bat);
+ status('Conectado: '+(dev.name||'anillo'),'on');$('bStop').disabled=false;$('bSens').disabled=false;
+ if(autoOrig&&!S.pauseAuto)await restoreAuto(true);else if(S.pauseAuto)await pauseAuto();
+ if(S.sensMode==='siempre'||resume||onStage)await sensOn('reconexión');
+ sensUI();dotState();wake();
 }
 function onDisc(){
- connected=false;clearInterval(keep);clearInterval(batT);dotState();wake();
+ connected=false;clearInterval(batT);sensUI();dotState();wake();$('bSens').disabled=true;
  if(manualOff){status('Desconectado','off');$('bStop').disabled=true;return}
  clearTimeout(retryT);
  if(retry>=6){status('No se pudo reconectar. Pulsa «Conectar anillo».','off');return}
@@ -298,13 +326,94 @@ function onDisc(){
  status(`Conexión perdida. Reintento ${retry}/6 en ${w/1000} s…`,'wait');
  retryT=setTimeout(async()=>{status(`Reconectando (intento ${retry}/6)…`,'wait');try{await setup()}catch(e){onDisc()}},w);
 }
-$('bStop').onclick=async()=>{manualOff=true;clearTimeout(retryT);await send('a102');try{dev.gatt.disconnect()}catch(e){}connected=false;status('Desconectado','off');$('bStop').disabled=true;dotState();wake()};
+$('bStop').onclick=async()=>{
+ manualOff=true;clearTimeout(retryT);
+ await sensOff('desconectar');
+ if(autoPaused||autoOrig)await restoreAuto(true);
+ await new Promise(r=>setTimeout(r,150));
+ try{dev.gatt.disconnect()}catch(e){}
+ connected=false;status('Desconectado','off');$('bStop').disabled=true;$('bSens').disabled=true;sensUI();dotState();wake();
+};
+
+/* ---------- sensores: armado / reposo ---------- */
+async function sensOn(why){
+ if(!connected)return;
+ lastAct=performance.now();offWhy='';
+ if(streaming&&!stalled)return;
+ streaming=true;stalled=false;kicks=0;lastKick=performance.now();lastData=lastData||0;
+ await send('a104');sensUI();dotState();warn('');
+}
+async function sensOff(why){
+ const was=streaming;streaming=false;stalled=false;offWhy=why||'';
+ if(connected&&(was||why==='desconectar'||why==='salir'||why==='oculta'))await send('a102');
+ sensUI();dotState();
+}
+function sensUI(){
+ const p=$('sensP');
+ if(!connected){p.textContent='Sensores: —';p.className='pill off';$('bSens').textContent='Encender sensores';return}
+ if(stalled){p.textContent='Sensores: sin datos';p.className='pill stall'}
+ else if(streaming){p.textContent='Sensores: encendidos';p.className='pill on'}
+ else{p.textContent='Sensores: apagados'+(offWhy==='inactividad'?' (inactividad)':offWhy==='carta'?' (carta guardada)':'');p.className='pill off'}
+ $('bSens').textContent=streaming?'Apagar sensores':'Encender sensores';
+}
+$('bSens').onclick=()=>streaming?sensOff('manual'):sensOn('manual');
+$('bSens2').onclick=()=>{if(!connected){warn('Conecta antes el anillo (o ensaya con el teclado).');$('bConn').scrollIntoView({behavior:'smooth'});return}sensOn('ensayo')};
+// vigilancia: no reenvía a104 si llegan datos; reintenta como máximo K.maxKick veces y avisa
+setInterval(()=>{
+ if(!connected||!streaming||stalled)return;
+ const now=performance.now();
+ if(now-lastData>K.stall&&now-lastKick>K.stall){
+  if(kicks<K.maxKick){kicks++;lastKick=now;send('a104');warn(`El anillo no envía datos. Reintento ${kicks}/${K.maxKick}…`)}
+  else{stalled=true;warn('El anillo no envía datos. He dejado de reintentar: pulsa «Encender sensores» o reconecta.');sensUI();dotState()}
+ }
+ if(S.sensMode!=='siempre'&&now-lastAct>S.idleMin*60000&&!calib){sensOff('inactividad');warn('Sensores apagados por inactividad.')}
+},1000);
+
+/* ---------- salir sin dejar el anillo encendido ---------- */
+function quickStop(){if(connected&&wch){try{const p=cmd('a102');wch.writeValueWithoutResponse?wch.writeValueWithoutResponse(p):wch.writeValue(p)}catch(e){}}}
+addEventListener('pagehide',()=>{quickStop();if(autoPaused)restoreAuto(false)});
+addEventListener('beforeunload',quickStop);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden'){hidOn=streaming;if(streaming)sensOff('oculta')}
+ else if(hidOn){hidOn=false;sensOn('visible')}
+});
+
+/* ---------- mediciones automáticas (opcional) ---------- */
+const AUTO=[['hr',0x16],['spo2',0x2c],['stress',0x36],['hrv',0x38]];
+let autoRead=null;
+const hx=n=>n.toString(16).padStart(2,'0');
+async function pauseAuto(){
+ if(!connected)return;
+ if(!autoOrig){
+  autoRead={};for(const [,c] of AUTO)await send(hx(c)+'01');
+  await new Promise(r=>setTimeout(r,1500));
+  if(Object.keys(autoRead).length<AUTO.length){warn('El anillo no respondió a la lectura de mediciones automáticas: no he cambiado nada.');autoRead=null;return}
+  autoOrig=autoRead;autoRead=null;try{localStorage.setItem('anilloAutoOrig',JSON.stringify(autoOrig))}catch(e){}
+ }
+ const o=autoOrig;
+ await send('1602'+'02'+hx(o.hr.i||5));
+ for(const [k,c] of AUTO.slice(1))await send(hx(c)+'0200');
+ autoPaused=true;warn('Mediciones automáticas pausadas. Se restaurarán al desconectar.');
+}
+async function restoreAuto(confirmed){
+ if(!autoOrig||!connected)return;
+ const o=autoOrig;
+ await send('1602'+(o.hr.e?'01':'02')+hx(o.hr.i||5));
+ for(const [k,c] of AUTO.slice(1))await send(hx(c)+'02'+(o[k].e?'01':'00'));
+ autoPaused=false;
+ if(confirmed){autoOrig=null;try{localStorage.removeItem('anilloAutoOrig')}catch(e){};warn('Mediciones automáticas restauradas.')}
+}
 
 function onPkt(b){
  $('raw').textContent='Último paquete: '+[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
- if(b[0]===0x03&&b[1]<=100){$('bat').textContent=`Batería: ${b[1]} %${b[2]?' (cargando)':''}`;return}
- if(b[0]!==0xa1||b[1]!==3)return;
+ if(b[0]===0x03&&b[1]<=100){const lo=b[1]<K.lowBat&&!b[2];$('bat').textContent=`Batería: ${b[1]} %${b[2]?' (cargando)':''}`;$('bat').className='pill'+(lo?' low':'');if(lo)warn(`Batería del anillo baja (${b[1]} %).`);return}
+ if(autoRead&&b[1]===1){const a=AUTO.find(x=>x[1]===b[0]);if(a){autoRead[a[0]]={e:b[2]===1,i:b[3]};return}}
+ if(b[0]!==0xa1)return;
+ if(b[1]!==3)return;
  lastData=performance.now();
+ if(stalled){stalled=false;warn('');sensUI();dotState()}
+ if(kicks){kicks=0;warn('')}
+ if(!streaming)return;
  sample([s12(b[6],b[7]),s12(b[2],b[3]),s12(b[4],b[5])],lastData);
 }
 
@@ -317,17 +426,21 @@ function sample(a,now){
  g=g.map((x,i)=>x+(a[i]-x)*.25);
  hits(dv,now);
  const o=norm(g);
- if(calib){if(dv>.12)calib.moved++;calib.acc=calib.acc.map((x,i)=>x+o[i]);calib.n++;if(now-calib.t0>=1000)finishCal()}
+ if(calib){if(calib.t0===null)calib.t0=now;if(dv>.12)calib.moved++;calib.acc=calib.acc.map((x,i)=>x+o[i]);calib.n++;if(now-calib.t0>=1000)finishCal()}
  turnCheck(o,now);
+ const pn=nearest(g);if(pn!==lastPose){lastPose=pn;lastAct=now}
  if(phase===0&&inputOpen()){
   const p=nearest(g),still=dv<.08&&now-lastTap>300;
   if(!armed&&(p!==lastFixed||dv>.25))armed=true;
   if(!still||p<0||p!==stillPose){stillPose=still?p:-1;stillSince=now}
   else if(armed&&now-stillSince>=S.hold)fixSuit(p);
  }
+ if(onStage||(!liveVis&&now-lastBars<1000))return;   // menos trabajo cuando no se ven las barras
+ lastBars=now;
  a.forEach((v,i)=>{const q=Math.max(-50,Math.min(50,v/(magAvg||1)*50));const t=$('t'+i);t.style.left=(q<0?50+q:50)+'%';t.style.width=Math.abs(q)+'%';$('v'+i).textContent=v});
- $('pose').textContent=cal.some(Boolean)?(p=>p<0?'ninguna':SUITS[p][0]+' '+SUITS[p][1])(nearest(g)):'calibra primero';
+ $('pose').textContent=cal.some(Boolean)?(p=>p<0?'ninguna':SUITS[p][0]+' '+SUITS[p][1])(pn):'calibra primero';
 }
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{liveVis=es[0].isIntersecting});io.observe($('axes'))}
 function hits(dv,now){
  act.push([now,dv>S.thr*.7]);while(act.length&&now-act[0][0]>1500)act.shift();
  if(act.length>8&&now-act[0][0]>1400&&act.filter(x=>x[1]).length/act.length>.6){act=[];pend=null;ev('reset',now);return}
@@ -346,6 +459,7 @@ const inputOpen=()=>!calib&&!(onStage&&card&&!revealed);
 /* ---------- gestos → lógica ---------- */
 function led(t){const l=$('tapLed');l.className='led '+t;clearTimeout(l._t);l._t=setTimeout(()=>l.className='led',160)}
 function ev(type,now){
+ lastAct=performance.now();
  if(type!=='turn')led(type);
  if(type==='reset'){
   if(phase===1)resetSeq('Reiniciado: empieza de nuevo');
@@ -375,13 +489,14 @@ function lock(){
  card={s:seqSuit,v:t-1};phase=0;steps=[];clearTimeout(idleTimer);
  $('seq').textContent='Guardada: '+VAL[card.v]+' '+SUITS[card.s][0];$('steps').textContent=VALN[card.v]+' de '+SUITS[card.s][1];
  dotState();
- if(onStage)showWaiting();
+ if(onStage){showWaiting();if(autoOff()&&S.revMode!=='ring')sensOff('carta')}
 }
+const autoOff=()=>S.offAfterCard&&S.sensMode!=='siempre';
 function resetSeq(msg){clearTimeout(seqTimer);clearTimeout(idleTimer);phase=0;steps=[];seqSuit=-1;$('seq').textContent=msg||'—';$('steps').textContent='';dotState()}
 $('bReset').onclick=()=>{card=null;resetSeq()};
 
 /* ---------- punto secreto ---------- */
-function dotState(){const k=dev&&!connected&&!manualOff?'off':phase===1?'count':card?'s'+card.s:'idle';$('dot').style.background=DOTS[k];$('dot').dataset.k=k}
+function dotState(){const k=(dev&&!connected&&!manualOff)||stalled?'off':phase===1?'count':card?'s'+card.s:connected&&!streaming?'sleep':'idle';$('dot').style.background=DOTS[k];$('dot').dataset.k=k}
 
 /* ---------- pantalla encendida ---------- */
 let wl=null;
@@ -424,14 +539,17 @@ function reveal(){
  cw.innerHTML=`<div class="inner"><div class="face">${cardSVG(card)}</div><div class="back">${BACK}</div></div>`;
  cw.className='on'+(RM?'':' fx-'+S.effect);
  chime();if(S.vib&&navigator.vibrate)try{navigator.vibrate([80,60,160])}catch(e){}
+ if(autoOff())sensOff('carta');
 }
 function openStage(){
  onStage=true;showWaiting();stage.classList.add('on');unlockAudio();
+ if(!(card&&autoOff()&&S.revMode!=='ring'))sensOn('actuación');
  try{if(stage.requestFullscreen)stage.requestFullscreen().then(()=>wasFull=true).catch(()=>{})}catch(e){}
  wake();dotState();
 }
 function closeStage(){
  onStage=false;stage.classList.remove('on');clearTimeout(revTimer);parts();
+ if(S.sensMode!=='siempre')sensOff('salir');
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
  wasFull=false;wake();
 }
@@ -448,6 +566,7 @@ function longPress(el,ms,fn){let t=null;
  el.addEventListener('click',e=>e.stopPropagation());
  el.addEventListener('contextmenu',e=>e.preventDefault())}
 longPress($('exit'),2000,closeStage);
+longPress($('armZone'),1000,()=>sensOn('armar'));
 $('exit').addEventListener('dblclick',e=>{e.stopPropagation();closeStage()});
 longPress($('peekZone'),2000,()=>{const p=$('peek');p.textContent=card?VAL[card.v]+SUITS[card.s][0]:phase===1?'…':'—';p.classList.add('on');setTimeout(()=>p.classList.remove('on'),1000)});
 
@@ -485,7 +604,8 @@ document.addEventListener('keydown',e=>{
 setInterval(()=>{const n=performance.now(),r=Math.round(count*1000/(n-rateT));count=0;rateT=n;$('rate').textContent=r;$('rateP').className='pill '+(!connected?'none':r>=10?'good':'low')},1000);
 
 paintWait();dotState();
-window.__anillo={svg:cardSVG,feed:(a,t)=>{lastData=t;sample(a,t)},cal:()=>cal,get card(){return card},get phase(){return phase},get steps(){return steps},get revealed(){return revealed},get onStage(){return onStage},S};
+sensUI();
+window.__anillo={K,get streaming(){return streaming},get stalled(){return stalled},svg:cardSVG,feed:(a,t)=>{lastData=t;sample(a,t)},cal:()=>cal,get card(){return card},get phase(){return phase},get steps(){return steps},get revealed(){return revealed},get onStage(){return onStage},S};
 }
 </script>
 </body>
