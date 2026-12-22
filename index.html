@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anillo mágico: carta revelada</title>
-<meta name="claude:search" content="Herramienta de magia que se conecta por Bluetooth a un anillo inteligente QRing o Colmi y lee su acelerómetro. El mago fija el palo con la postura de la mano y marca el valor con toques; el móvil revela la carta al espectador con efectos. Tiene calibración, ajustes plegables, modo actuación a pantalla completa y simulación con teclado. Fondo morado oscuro con cartas dibujadas.">
+<meta name="claude:search" content="App de magia para móvil que se conecta por Bluetooth a un anillo inteligente QRing o Colmi. Un menú con varios efectos: carta revelada, predicción sellada en un sobre, reloj parado y vela mental. Cada efecto tiene ensayo, ficha privada y modo actuación a pantalla completa. Fondo morado oscuro con cartas, sobre lacrado, reloj de bolsillo y vela dibujados.">
 <style>
 :root{color-scheme:dark;--bg:#1e0b24;--panel:#2c1334;--line:#4a2654;--ink:#f4ecf6;--mute:#bba6c2;--acc:#ff3b5c;--ok:#5be3a0;--warn:#ffc857;--serif:ui-serif,"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
 *{box-sizing:border-box;min-width:0}
@@ -21,31 +21,52 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .mute{color:var(--mute);font-size:14px}
 code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
+.row+.row{margin-top:10px}[hidden]{display:none!important}
+body.acting main,body.acting nav{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset=".45" stop-color="#b98a3c"/><stop offset=".7" stop-color="#8a5f22"/><stop offset="1" stop-color="#e7c272"/></linearGradient><radialGradient id="esf"><stop offset="0" stop-color="#fffaf0"/><stop offset=".8" stop-color="#f1e6d0"/><stop offset="1" stop-color="#cdbb99"/></radialGradient><radialGradient id="hl"><stop offset="0" stop-color="#ffb35a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient><pattern id="bp" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#7a1230"/><rect width="5" height="5" fill="#962044"/></pattern></defs></svg>
+<style>
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#3b1a45;color:var(--ink);font-weight:600;text-decoration:none}.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1100px;margin:0 auto;padding:12px 16px 0}
+nav a{color:var(--ink);text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:8px;border-radius:10px}
+nav a:focus-visible,.tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#ringPill{border:1px solid var(--line);background:#1a0920;padding:0 14px;border-radius:99px;font-size:14px}
+#ringPill i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+#ringPill.on i{background:var(--ok)}#ringPill.bad i{background:var(--acc)}
+main{padding-top:10px}
+</style>
+<nav><a href="#inicio" id="back">‹ Efectos</a><a href="#anillo" id="ringPill"><i></i><span>Anillo sin conectar</span></a></nav>
 <main>
-<h1>Anillo mágico: la carta revelada</h1>
-<p class="mute">Llevas el anillo (QRing / Colmi). Fijas el palo con la postura de la mano y marcas el valor con toques. El móvil revela la carta al espectador.</p>
 
+<style>
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(min-width:800px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.tile .art{height:clamp(170px,46vw,240px);position:relative;background:radial-gradient(circle at 50% 45%,#5a2350,#1a0920 72%)}
+.tile .art>svg{position:absolute;left:14px;top:14px;width:calc(100% - 28px);height:calc(100% - 28px)}
+.tile b{font:700 19px/1.15 var(--serif);padding:12px 12px 0}.tile span{font-size:14px;color:var(--mute);padding:4px 12px 14px;line-height:1.35}
+</style>
+<div id="v-inicio">
+<h1>Anillo mágico</h1>
+<p class="mute" style="margin:0">Conecta y calibra el anillo una vez; sirve para todos los efectos.</p>
+<div class="tiles" id="tiles"></div>
+<p class="mute" style="margin-top:18px">En la siguiente fase: número pensado, símbolos ESP, dado obediente, péndulo, oráculo y palabra elegida.</p>
+</div>
+
+<div id="v-anillo" hidden>
+<h1>El anillo</h1>
 <style>
 #ios{display:none;background:#3a1420;border:1px solid var(--acc);border-radius:12px;padding:12px 14px;margin-top:12px}
 #ios.on{display:block}
-.guide{margin:12px 0 0;padding-left:1.3em}.guide li{margin:4px 0}
 </style>
 <div id="ios" role="alert"></div>
-<ol class="guide">
-<li><b>Conecta</b> el anillo (con QRing cerrado en el móvil).</li>
-<li><b>Calibra</b> 4 posturas de mano, una por palo, con la mano quieta 1 s en cada una.</li>
-<li><b>Ensaya</b>: postura quieta → se fija el palo; después, toques para el valor (1 = As … 13 = K).</li>
-<li><b>Actúa</b>: abre el modo actuación y deja que el espectador toque la pantalla.</li>
-</ol>
-
 <style>
 #st{font-weight:600}#st.on{color:var(--ok)}#st.off{color:var(--acc)}#st.wait{color:var(--warn)}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:#1a0920;border:1px solid var(--line);font-size:14px;font-weight:600}
-#rateP.good{border-color:var(--ok);color:var(--ok)}#rateP.low{border-color:var(--warn);color:var(--warn)}#rateP.none{color:var(--mute)}
+#rateP.good{border-color:var(--ok);color:var(--ok)}#rateP.low{border-color:var(--warn);color:var(--warn)}#rateP.none{color:var(--mute)}#rateP.bad{border-color:var(--acc);color:var(--acc)}
 #sensP.on{border-color:var(--ok);color:var(--ok)}#sensP.off{color:var(--mute)}#sensP.stall{border-color:var(--acc);color:var(--acc)}
 #bat.low{border-color:var(--acc);color:var(--acc)}
 #warn{color:var(--warn);font-size:14px;min-height:1.3em;margin:8px 0 0}
@@ -60,11 +81,11 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 <div class="row" style="margin-top:10px">
 <span class="pill off" id="sensP">Sensores: apagados</span>
 <button id="bSens" disabled>Encender sensores</button>
-<span class="pill" id="rateP">Señal: <b id="rate">0</b> muestras/s</span>
+<span class="pill" id="rateP">Señal: <b id="rate">0</b>/s · hueco máx. <b id="gapM">0</b> ms</span>
 <span class="pill" id="bat">Batería: —</span>
 </div>
 <p id="warn" role="status"></p>
-<p class="mute">Busca un nombre que acabe en tu código, p. ej. «…_8B00». Al conectar, el anillo queda en reposo (sensores y luces apagados). Los sensores se encienden solos al calibrar y en el modo actuación, o con el botón. Si se corta, la página intenta reconectar sola.</p>
+<p class="mute">Busca un nombre que acabe en tu código, p. ej. «…_8B00». Al conectar, el anillo queda en reposo, con sensores y luces apagados. Se encienden solos al calibrar y al actuar. Si se corta, la página intenta reconectar sola.</p>
 <code id="raw">Último paquete: —</code>
 </section>
 
@@ -75,12 +96,12 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 .track i{position:absolute;top:0;bottom:0;left:50%;background:var(--acc);border-radius:7px}
 .ax b{font-variant-numeric:tabular-nums;text-align:end;font-weight:400;color:var(--mute)}
 .led{display:inline-block;width:18px;height:18px;border-radius:50%;background:#1a0920;border:1px solid var(--line);vertical-align:middle;transition:background .1s}
-.led.tap{background:var(--ok)}.led.strong{background:var(--warn)}.led.reset{background:var(--acc)}
+.led.tap{background:var(--ok)}.led.strong{background:var(--warn)}.led.reset{background:var(--acc)}.led.no{background:#5b9dff}
 </style>
 <section>
 <h2>2. Sensor en directo</h2>
 <div class="axes" id="axes"></div>
-<p class="mute" style="margin-top:12px">Golpe <span class="led" id="tapLed"></span> (verde = toque, amarillo = fuerte, rojo = reinicio) · postura actual: <b id="pose">—</b></p>
+<p class="mute" style="margin-top:12px">Golpe <span class="led" id="tapLed"></span> (verde = toque contado, amarillo = fuerte contado, azul = descartado, rojo = reinicio) · postura actual: <b id="pose">—</b></p>
 </section>
 
 <style>
@@ -94,27 +115,22 @@ code{overflow-wrap:anywhere;font-size:13px;color:var(--mute)}
 #calInfo{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
 #calInfo li{padding:2px 0}#calInfo .bad{color:var(--warn)}#calInfo .ok{color:var(--ok)}
 </style>
+<style>.suits button{font-size:14px}.suits em{font-style:normal;color:var(--mute);font-size:13px}</style>
 <section>
-<h2>3. Calibrar posturas (palos)</h2>
-<p class="mute">Elige 4 posturas bien distintas (palma abajo, palma arriba, de canto, dedos hacia arriba…). Pon la mano en una, quieta, pulsa su palo y no te muevas durante 1 segundo.</p>
+<h2>3. Calibrar posturas</h2>
+<p class="mute">Cuatro posturas bien distintas (palma abajo, palma arriba, de canto, dedos hacia arriba…). Pon la mano en una, quieta, pulsa su botón y no te muevas durante 1 segundo. En las cartas eligen el palo; en el reloj, los minutos.</p>
 <div class="suits" id="suits"></div>
-<p id="calMsg" class="mute" style="margin:10px 0 0">—</p>
+<p id="calMsg" class="mute" role="status" style="margin:10px 0 0">—</p>
 <ul id="calInfo"></ul>
-<div class="row" style="margin-top:10px"><button id="bCalDel">Borrar calibración</button></div>
+<div class="row" style="margin-top:10px"><a class="btn" href="#toques">Probar y calibrar mis toques</a><a class="btn" href="#entrenador">Entrenador y chuleta</a><button id="bCalDel">Borrar calibración</button></div>
 </section>
-
-<style>
-#seq{font-family:var(--serif);font-size:clamp(28px,5vw,40px);min-height:1.2em;line-height:1.15}
-#steps{color:var(--mute);min-height:1.4em}
-kbd{background:#1a0920;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:13px}
-</style>
+<style>.lvl{height:44px;border-radius:22px;background:#1a0920;border:1px solid var(--line);position:relative;margin:12px 0}
+.lvl i{position:absolute;top:7px;left:50%;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--acc)}</style>
 <section>
-<h2>4. Ensayo</h2>
-<p class="mute"><b>Paso 1, palo:</b> postura quieta hasta que se fije. <b>Paso 2, valor:</b> con la mano libre, toques de 1 a 13 (o con «toque fuerte = 5» si lo activas). <b>Deshacer:</b> gira la muñeca (palma arriba y vuelta). <b>Reiniciar:</b> un golpe muy fuerte o sacudir la mano más de 1,5 s.</p>
-<div id="seq">—</div>
-<div id="steps"></div>
-<div class="row" style="margin-top:10px"><button class="main" id="bShow">Modo actuación</button><button id="bReset">Borrar carta</button><button id="bSens2">Encender sensores para ensayar</button></div>
-<p class="mute">Sin anillo, con teclado: <kbd>1</kbd>–<kbd>4</kbd> fija palo · <kbd>espacio</kbd> toque · <kbd>F</kbd> toque fuerte · <kbd>G</kbd> giro de muñeca · <kbd>R</kbd> golpe de reinicio · <kbd>Esc</kbd> salir.</p>
+<h2>4. Calibrar la inclinación</h2>
+<p class="mute">Para la vela (y más adelante el péndulo). Mano en reposo y «Centro»; luego inclínala hacia tu derecha y «Derecha». Así la llama va hacia el lado correcto aunque el anillo esté girado en el dedo.</p>
+<div class="lvl"><i id="lvl"></i></div>
+<div class="row"><button id="bCen">Centro</button><button id="bDer">Derecha</button></div>
 </section>
 
 <style>
@@ -130,28 +146,34 @@ textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);bord
 <details id="ajustes">
 <summary>Ajustes</summary>
 <div class="grid">
-<div class="f"><label for="k_thr">Sensibilidad del toque (más bajo = más sensible): <span class="v" id="k_thrV"></span></label><input type="range" id="k_thr" data-k="thr" min="0.08" max="1" step="0.02"></div>
-<div class="f"><label for="k_strong">Umbral de toque fuerte: <span class="v" id="k_strongV"></span></label><input type="range" id="k_strong" data-k="strong" min="0.3" max="2" step="0.05"></div>
-<div class="f"><label for="k_rst">Umbral del golpe de reinicio: <span class="v" id="k_rstV"></span></label><input type="range" id="k_rst" data-k="rst" min="1" max="4" step="0.1"></div>
-<div class="f"><label for="k_hold">Tiempo quieto para fijar el palo: <span class="v" id="k_holdV"></span></label><input type="range" id="k_hold" data-k="hold" min="500" max="3000" step="100"></div>
+<div class="f"><label for="k_inMode">Cómo introduzco los datos</label><select id="k_inMode" data-k="inMode"><option value="toques">Toques</option><option value="posturas">Sin toques: solo posturas</option><option value="balanceo">Balanceo: inclinar y volver</option></select></div>
+<div class="f"><label for="k_tHi">Umbral de toque (más bajo = más sensible): <span class="v" id="k_tHiV"></span></label><input type="range" id="k_tHi" data-k="tHi" min="0.06" max="1.5" step="0.01"></div>
+<div class="f"><label for="k_tSt">Umbral de toque fuerte: <span class="v" id="k_tStV"></span></label><input type="range" id="k_tSt" data-k="tSt" min="0.2" max="4" step="0.05"></div>
+<div class="f"><label for="k_tRs">Umbral del golpe de reinicio: <span class="v" id="k_tRsV"></span></label><input type="range" id="k_tRs" data-k="tRs" min="0.5" max="7" step="0.1"></div>
+<div class="f"><label for="k_holdP">Sin toques: tiempo quieto para fijar cada postura: <span class="v" id="k_holdPV"></span></label><input type="range" id="k_holdP" data-k="holdP" min="300" max="1500" step="50"></div>
+<div class="f"><label for="k_swing">Balanceo: inclinación mínima: <span class="v" id="k_swingV"></span></label><input type="range" id="k_swing" data-k="swing" min="12" max="45" step="1"></div>
+<div class="f"><label for="k_hold">Con toques o balanceo: tiempo quieto para fijar la postura: <span class="v" id="k_holdV"></span></label><input type="range" id="k_hold" data-k="hold" min="500" max="3000" step="100"></div>
 <div class="f"><label for="k_gap">Pausa que cierra el número: <span class="v" id="k_gapV"></span></label><input type="range" id="k_gap" data-k="gap" min="700" max="3000" step="100"></div>
-<div class="f"><label for="k_valMode">Cómo se cuenta el valor</label><select id="k_valMode" data-k="valMode"><option value="n">Cada toque suma 1 (1–13 toques)</option><option value="5">Toque fuerte suma 5, toque normal suma 1</option></select></div>
-<div class="f"><label for="k_revMode">Cuándo aparece la carta</label><select id="k_revMode" data-k="revMode"><option value="tap">Al tocar el espectador la pantalla</option><option value="delay">Unos segundos después de que toque</option><option value="ring">Cuando yo haga un gesto con el anillo</option></select></div>
+<div class="f"><label for="k_valMode">Cómo se cuenta el valor</label><select id="k_valMode" data-k="valMode"><option value="n">Cada toque suma 1</option><option value="5">Toque fuerte suma 5, toque normal suma 1</option></select></div>
+<div class="f"><label for="k_revMode">Cuándo se revela</label><select id="k_revMode" data-k="revMode"><option value="tap">Al tocar el espectador la pantalla</option><option value="delay">Unos segundos después de que toque</option><option value="ring">Cuando yo haga un gesto con el anillo</option></select></div>
 <div class="f"><label for="k_revDelay">Retraso tras el toque: <span class="v" id="k_revDelayV"></span></label><input type="range" id="k_revDelay" data-k="revDelay" min="1" max="15" step="1"></div>
 <div class="f"><label for="k_revGesture">Gesto del anillo para revelar</label><select id="k_revGesture" data-k="revGesture"><option value="giro">Girar la muñeca</option><option value="2f">Dos toques fuertes seguidos</option></select></div>
-<div class="f"><label for="k_effect">Efecto de revelación</label><select id="k_effect" data-k="effect"><option value="giro">La carta se da la vuelta</option><option value="niebla">Aparece despacio desde la niebla</option><option value="dibujo">Se dibuja poco a poco</option></select></div>
-<div class="f"><label for="k_waitStyle">Pantalla de espera</label><select id="k_waitStyle" data-k="waitStyle"><option value="dorso">Dorso de carta flotando</option><option value="part">Partículas suaves</option><option value="nada">Solo texto</option></select></div>
-<div class="f"><label for="k_waitText">Texto de espera</label><textarea id="k_waitText" data-k="waitText"></textarea></div>
+<div class="f"><label for="k_corr">En actuación, margen para corregir antes de apagar los sensores: <span class="v" id="k_corrV"></span></label><input type="range" id="k_corr" data-k="corr" min="0" max="20" step="1"></div>
+<div class="f"><label for="k_dotB">Brillo del punto secreto: <span class="v" id="k_dotBV"></span></label><input type="range" id="k_dotB" data-k="dotB" min="1" max="4" step="0.5"></div>
+<div class="f"><label for="k_effect">Carta revelada: efecto</label><select id="k_effect" data-k="effect"><option value="giro">La carta se da la vuelta</option><option value="niebla">Aparece despacio desde la niebla</option><option value="dibujo">Se dibuja poco a poco</option></select></div>
+<div class="f"><label for="k_waitStyle">Carta revelada: pantalla de espera</label><select id="k_waitStyle" data-k="waitStyle"><option value="dorso">Dorso de carta flotando</option><option value="part">Partículas suaves</option><option value="nada">Solo texto</option></select></div>
+<div class="f"><label for="k_waitText">Carta revelada: texto de espera</label><textarea id="k_waitText" data-k="waitText"></textarea></div>
 <div class="f"><label for="k_sensMode">Modo de sensores</label><select id="k_sensMode" data-k="sensMode"><option value="auto">Armado/Reposo: encender solo cuando hace falta (recomendado)</option><option value="siempre">Siempre encendidos mientras esté conectado (gasta más)</option></select></div>
 <div class="f"><label for="k_idleMin">Apagar sensores tras inactividad: <span class="v" id="k_idleMinV"></span></label><input type="range" id="k_idleMin" data-k="idleMin" min="0.5" max="10" step="0.5"></div>
-<label class="chk"><input type="checkbox" id="k_offAfterCard" data-k="offAfterCard"> En actuación, apagar sensores al guardar la carta (se vuelven a encender manteniendo 1 s la esquina superior derecha)</label>
+<label class="chk"><input type="checkbox" id="k_offAfterCard" data-k="offAfterCard"> En actuación, apagar sensores al guardar el dato</label>
+<label class="chk"><input type="checkbox" id="k_armGiro" data-k="armGiro"> No empezar a leer hasta que gire la muñeca y vuelva (en el reloj y en el modo sin toques)</label>
+<label class="chk"><input type="checkbox" id="k_hap" data-k="hap"> Vibración muy corta del móvil al guardar cada dato (solo si lo tienes en la mano)</label>
 <label class="chk"><input type="checkbox" id="k_pauseAuto" data-k="pauseAuto"> Pausar las mediciones automáticas del anillo (pulso, SpO2, estrés, HRV) mientras esté conectado y restaurarlas al desconectar</label>
 <label class="chk"><input type="checkbox" id="k_sound" data-k="sound"> Sonido al revelar</label>
 <label class="chk"><input type="checkbox" id="k_vib" data-k="vib"> Vibrar el móvil al revelar</label>
 </div>
-<p class="mute" style="margin:14px 0 0">Punto secreto (esquina inferior derecha en el modo actuación). Colores casi negros, aquí aumentados para que los aprendas:</p>
+<p class="mute" style="margin:14px 0 0">Punto secreto (esquina inferior derecha al actuar). Aquí, con los colores aumentados:</p>
 <div class="legend" id="legend"></div>
-<p class="mute">En actuación: mantén pulsada 2 s la esquina inferior derecha para ver la carta guardada en pequeño durante 1 s. Mantén 1 s la esquina superior derecha para volver a encender los sensores. Para salir, mantén pulsada 2 s (o doble toque) la esquina superior izquierda.</p>
 <p class="mute">Sobre la pausa de mediciones: usa los comandos de lectura y escritura que documenta Gadgetbridge. Primero lee tu configuración, la guarda y al desconectar la restaura. Si cierras la página de golpe y no da tiempo, se restaura sola la próxima vez que conectes. También puedes cambiarlo a mano en QRing, en los ajustes de cada medición (frecuencia cardíaca, oxígeno en sangre, estrés y HRV).</p>
 <div class="row"><button id="bDefaults">Volver a los ajustes de fábrica</button></div>
 </details>
@@ -159,17 +181,66 @@ textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);bord
 <details>
 <summary>Solución de problemas</summary>
 <p><b>El anillo no aparece en la lista.</b> Cierra QRing o apaga el Bluetooth del móvil donde lo tienes emparejado: el anillo solo admite una conexión. En Android, da a Chrome el permiso «Dispositivos cercanos» (y Ubicación en Android 11 o anterior). La página debe abrirse desde su dirección https (GitHub Pages); dentro del visor de Claude el Bluetooth está bloqueado.</p>
-<p><b>Se confunden los palos.</b> Mira la lista de diferencias tras calibrar: si dos posturas salen en amarillo, elige posturas más distintas (por ejemplo, gira la palma 90° más) y vuelve a calibrar. Mantén la mano totalmente quieta durante el segundo de calibración.</p>
-<p><b>No detecta los toques o cuenta de más.</b> En Ajustes, baja la sensibilidad si no los detecta, súbela si cuenta toques dobles. Mira el piloto del apartado 2: verde = toque, amarillo = fuerte, rojo = reinicio. Si salen amarillos o rojos sin querer, sube esos umbrales.</p>
+<p><b>Se confunden las posturas.</b> Mira la lista de diferencias tras calibrar: si dos posturas salen en amarillo, elige posturas más distintas (por ejemplo, gira la palma 90° más) y vuelve a calibrar. Mantén la mano totalmente quieta durante el segundo de calibración.</p>
+<p><b>No detecta los toques o cuenta de más.</b> Abre <a href="#toques" style="color:inherit">Probar toques</a>: verás cada golpe, si ha contado y por qué no. Haz allí la calibración de 10 toques. Si no llega a 9 de 10, usa el modo sin toques o el de balanceo, en Ajustes.</p>
+<p><b>El reloj empieza a contar solo.</b> El primer toque solo cuenta si la mano estaba quieta justo antes. Si aun así se cuela algún golpe, activa en Ajustes «no contar hasta que gire la muñeca».</p>
 <p><b>Las barras no se mueven.</b> Copia la línea «Último paquete» y envíala para revisar el protocolo de tu anillo.</p>
-<p><b>Las luces del anillo brillan mucho y gasta batería.</b> El único modo documentado para leer el acelerómetro (a104) enciende también el pulso y el SpO2, y no hay comando conocido para bajar el brillo ni para enviar solo el acelerómetro. Por eso la página deja los sensores apagados salvo cuando hacen falta y los apaga al guardar la carta y tras unos minutos sin uso. Si aun así se ve la luz, tápala con cinta opaca por dentro.</p>
+<p><b>Las luces del anillo brillan mucho y gasta batería.</b> El único modo documentado para leer el acelerómetro (a104) enciende también el pulso y el SpO2, y no hay comando conocido para bajar el brillo ni para enviar solo el acelerómetro. Por eso la página deja los sensores apagados salvo cuando hacen falta y los apaga al guardar el dato y tras unos minutos sin uso. Si aun así se ve la luz, tápala con cinta opaca por dentro.</p>
 <p><b>«El anillo no envía datos».</b> La página reintenta encenderlo 3 veces, con 5 s entre intentos, y luego se detiene para no reiniciar el sensor una y otra vez. Pulsa «Encender sensores» para probar de nuevo, o desconecta y vuelve a conectar.</p>
 </details>
+</div>
+
+<div id="v-toques" hidden>
+<style>
+#tg{display:block;width:100%;height:220px;background:#0d0510;border-radius:12px}
+#tlog{list-style:none;margin:10px 0 0;padding:0;font-size:14px;min-height:8.4em}#tlog li{padding:2px 0;color:#8fbcff}#tlog .ok{color:var(--ok)}
+#cue{width:170px;height:170px;border-radius:50%;display:grid;place-items:center;margin:16px auto;background:#1a0920;border:3px solid var(--line);font:700 24px/1.15 var(--serif);text-align:center;padding:10px}
+#cue.go{background:var(--acc);border-color:#fff;font-size:34px}
+#calR{white-space:pre-line;font-size:16px}
+#recT{width:100%;min-height:110px;font:13px/1.4 ui-monospace,monospace}
+</style>
+<h1>Probar toques</h1>
+<p class="mute" style="margin:0">Se ve en directo lo que detecta el anillo. Toca como lo harías en el truco.</p>
+<section><h2>Señal en directo</h2>
+<canvas id="tg"></canvas>
+<p class="mute" style="margin:8px 0">Línea clara: golpe medido. Roja: umbral para detectar. Gris: umbral para rearmar. Verde = contado, azul = descartado.</p>
+<div class="row"><span class="pill">Contados: <b id="tOk">0</b></span><span class="pill">Descartados: <b id="tNo">0</b></span><span class="pill" id="rateQ">—</span></div>
+<ul id="tlog"></ul>
+<div class="row"><button id="bSensT">Encender sensores</button><button id="tClr">Poner a cero</button></div></section>
+<section><h2>Calibrar mis toques</h2>
+<p class="mute" style="margin:0">Da un toque cada vez que el círculo se ponga rojo (10 veces). Después mueve la mano con naturalidad 10 segundos sin tocar nada. Al final, comprueba el resultado con otros 10 toques.</p>
+<div id="cue" role="status">Listo</div>
+<div class="row"><button class="main" id="bCal10">Calibrar</button><button id="bTest10">Prueba de 10 toques</button><button id="bStopT" hidden>Parar</button></div>
+<p id="calR"></p>
+<button id="bUseP" hidden>Usar el modo sin toques</button></section>
+<section><h2>Grabar para analizar</h2>
+<p class="mute" style="margin:0">Graba 20 segundos: 5 s quieto, 10 toques contados en voz alta y el resto moviendo la mano. Copia los datos y pégalos en el chat.</p>
+<div class="row" style="margin-top:10px"><button class="main" id="bRec">Grabar 20 s</button><button id="bCopy" disabled>Copiar datos</button><span id="recS" class="mute"></span></div>
+<textarea id="recT" readonly hidden aria-label="Datos grabados"></textarea></section>
+</div>
+
+<style>
+.cheat{width:100%;border-collapse:collapse;font-size:16px}.cheat td,.cheat th{border:1px solid var(--line);padding:8px 4px;text-align:center}.cheat th{color:var(--mute);font-weight:600}
+#goal{font:700 clamp(40px,12vw,64px)/1.1 var(--serif)}
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}@media(min-width:800px){.two{grid-template-columns:260px minmax(0,1fr)}}
+#prev{height:260px;display:grid;place-items:center;background:#0d0510;border-radius:12px;overflow:hidden;padding:12px}
+#prev svg{height:236px;max-width:100%;display:block}#prev canvas{width:100%;height:236px;display:block}
+#seq{font-family:var(--serif);font-size:clamp(26px,6vw,38px);min-height:1.2em;line-height:1.15}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips span{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:15px;color:var(--mute)}
+.chips .now{border-color:var(--warn);color:var(--ink)}.chips .ok{border-color:var(--ok);color:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.pad button{padding:0 4px;font-size:14px}
+.ficha dt{font-weight:700;margin-top:12px}.ficha dd{margin:2px 0 0}.ficha blockquote{margin:4px 0;font:italic 18px/1.45 var(--serif)}
+kbd{background:#1a0920;border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:13px}
+</style>
+<div id="v-fx" hidden></div>
 </main>
 
 <style>
-#stage{position:fixed;inset:0;background:#050206;display:none;place-items:center;z-index:9;cursor:pointer;padding:24px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-#stage.on{display:grid}
+#stage{position:fixed;inset:0;background:#050206;display:none;z-index:9;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#stage.on{display:block}
+#scene{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+#scene>*{grid-area:1/1}
 #parts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #wait{position:relative;display:grid;justify-items:center;gap:28px}
 #waitTxt{font-family:var(--serif);font-size:clamp(22px,4vw,34px);color:#cdbfd1;text-align:center;max-width:16em;margin:0;white-space:pre-line}
@@ -190,22 +261,41 @@ textarea{font:16px system-ui,sans-serif;background:#1a0920;color:var(--ink);bord
 .fx-dibujo .pp{animation:pop .5s ease-out backwards}
 @keyframes pop{from{opacity:0;transform:scale(.4)}}
 .pp{transform-box:fill-box;transform-origin:center}
-#exit{position:absolute;top:0;left:0;width:80px;height:80px}
-#peekZone{position:absolute;right:0;bottom:0;width:80px;height:80px}
-#armZone{position:absolute;right:0;top:0;width:80px;height:80px}
-#dot{position:absolute;right:10px;bottom:10px;width:6px;height:6px;border-radius:50%;background:#100810}
+.cap{font:600 clamp(22px,5.5vw,38px)/1.25 var(--serif);color:#cdbfd1;text-align:center;margin:0;padding:0 20px}
+.zone{position:absolute;width:80px;height:80px}
+#exit{top:0;left:0}#armZone{top:0;right:0}#bZone{bottom:0;left:0}#peekZone{bottom:0;right:0}
+#dot{position:absolute;right:10px;bottom:10px;width:6px;height:6px;border-radius:50%}
 #peek{position:absolute;right:14px;bottom:24px;font:600 15px system-ui,sans-serif;color:#3a2d3c;display:none}
 #peek.on{display:block}
+/* sobre */
+.env{position:relative;width:min(84vw,68vh);aspect-ratio:3/2;perspective:1200px}
+.env>*{position:absolute}.env svg{display:block;width:100%;height:100%;overflow:visible}
+.env .bk,.env .fr{inset:0}.env .bk{z-index:1}.env .fr{z-index:3;filter:drop-shadow(0 18px 40px #000)}
+.env .cd{z-index:2;width:44%;left:28%;top:3%;aspect-ratio:5/7}
+.env .fl{z-index:4;left:0;right:0;top:0;height:62%;transform-origin:50% 0}
+.env .se{z-index:5;width:19%;left:40.5%;top:45%;aspect-ratio:1}
+.env.open .se{animation:seal .7s ease-in both}@keyframes seal{30%{transform:scale(1.12)}to{transform:translateY(60%) rotate(25deg) scale(.7);opacity:0}}
+.env.open .fl{animation:flap 1s .55s ease-in-out both}@keyframes flap{0%{z-index:4;transform:none}50%{z-index:4}51%{z-index:1}to{z-index:1;transform:rotateX(180deg)}}
+.env.open .cd{animation:rise 2.4s 1.4s cubic-bezier(.4,0,.2,1) both}@keyframes rise{0%{z-index:2;transform:none}45%{z-index:2;transform:translateY(-96%)}46%{z-index:6}to{z-index:6;transform:translateY(2%) scale(1.72)}}
+.env.open .fr,.env.open .bk{animation:sink 1.2s 2.5s ease both}@keyframes sink{to{opacity:.22;transform:translateY(16%)}}
+@media (prefers-reduced-motion:reduce){.env.open .se,.env.open .fl{opacity:0}.env.open .cd{z-index:6;transform:translateY(2%) scale(1.72)}.env.open .fr,.env.open .bk{opacity:.22}}
+/* reloj */
+.clk{position:relative;width:min(88vw,70vh);aspect-ratio:200/236;perspective:1300px}
+.clk>div{position:absolute;inset:0}.clk svg{display:block;width:100%;height:100%;overflow:visible}
+.clk .lid{transform-origin:4% 50%;backface-visibility:hidden}
+.clk.open .lid{animation:lid 1.7s cubic-bezier(.5,0,.3,1) both}@keyframes lid{to{transform:rotateY(-112deg)}}
+@media (prefers-reduced-motion:reduce){.clk.open .lid{opacity:0}}
+.velaC{width:100%;height:100%;display:block}
+#curtain{position:fixed;inset:0;z-index:8;background:#050206;display:none;place-items:center;align-content:center;gap:20px;color:#8d7a93;text-align:center;user-select:none;-webkit-user-select:none;touch-action:none}
+#curtain.on{display:grid}#curtain svg{width:min(34vw,20vh)}
 </style>
 <div id="stage">
-<canvas id="parts"></canvas>
-<div id="wait"><div class="float" id="floatCard"></div><p id="waitTxt"></p></div>
-<div id="cw"></div>
-<div id="exit" title="Mantén 2 s o doble toque para salir"></div>
-<div id="armZone" title="Mantén 1 s para encender los sensores"></div>
-<div id="peekZone"><div id="dot"></div></div>
+<div id="scene"></div>
+<div class="zone" id="exit"></div><div class="zone" id="armZone"></div><div class="zone" id="bZone"></div>
+<div class="zone" id="peekZone"><div id="dot"></div></div>
 <div id="peek"></div>
 </div>
+<div id="curtain"><div id="curtArt"></div><p style="margin:0">Mantén pulsado para continuar</p></div>
 
 <script>
 {
@@ -213,11 +303,11 @@ const SVC='6e40fff0-b5a3-f393-e0a9-e50e24dcca9e',WR='6e400002-b5a3-f393-e0a9-e50
 const SUITS=[['♠','Picas',0],['♥','Corazones',1],['♣','Tréboles',0],['♦','Diamantes',1]];
 const VAL=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const VALN=['As','Dos','Tres','Cuatro','Cinco','Seis','Siete','Ocho','Nueve','Diez','Jota','Reina','Rey'];
-const SIMV=[[1,0,0],[-1,0,0],[0,1,0],[0,0,1]];
-const DEF={thr:.3,strong:.9,rst:2,hold:1200,gap:1500,valMode:'n',revMode:'tap',revDelay:3,revGesture:'giro',effect:'giro',waitStyle:'dorso',waitText:'Piensa en tu carta…\ntoca la pantalla cuando la tengas clara',sound:false,vib:true,sensMode:'auto',idleMin:2,offAfterCard:true,pauseAuto:false};
-const DOTS={idle:'#100810',sleep:'#0b0b0b',count:'#0d1020',off:'#1d0a0a',s0:'#16101f',s1:'#200d12',s2:'#0e1a12',s3:'#1d170b'};
-const DOTN={idle:'Sin carta, sensores encendidos',sleep:'Sin carta, sensores apagados',count:'Contando toques',off:'Desconectado o sin datos',s0:'Guardada ♠',s1:'Guardada ♥',s2:'Guardada ♣',s3:'Guardada ♦'};
-const K={stall:5000,maxKick:3,bat:180000,lowBat:20};
+const MIN=['00','15','30','45'];
+const DEF={thr:.3,strong:.9,rst:2,hold:1200,gap:1500,valMode:'n',revMode:'tap',revDelay:3,revGesture:'giro',effect:'giro',waitStyle:'dorso',waitText:'Piensa en tu carta…\ntoca la pantalla cuando la tengas clara',sound:false,vib:true,sensMode:'auto',idleMin:2,offAfterCard:true,pauseAuto:false,corr:6,dotB:2,armGiro:false,hap:false,tHi:.1,tSt:.9,tRs:2,inMode:'toques',holdP:700,swing:25};
+const DOTS={idle:'#100810',sleep:'#0b0b0b',count:'#0d1020',b:'#140a1a',off:'#1d0a0a',ok:'#0c1b1b',s0:'#16101f',s1:'#200d12',s2:'#0e1a12',s3:'#1d170b'};
+const DOTN={idle:'Sin dato, sensores encendidos',sleep:'Sin dato, sensores apagados',count:'Introduciendo el dato',b:'Plan B activo (pantalla)',off:'Anillo desconectado o sin señal',ok:'Hora guardada',s0:'Guardada ♠',s1:'Guardada ♥',s2:'Guardada ♣',s3:'Guardada ♦'};
+const K={stall:5000,maxKick:3,bat:180000,lowBat:20,idle:8000,cue:1700,mv:1000,rec:1000};
 const $=id=>document.getElementById(id);
 const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -228,12 +318,14 @@ let cal=[null,null,null,null];
 try{const c=JSON.parse(localStorage.getItem('anilloCal'));if(Array.isArray(c)&&c.length===4)cal=c}catch(e){}
 const saveCal=()=>{try{localStorage.setItem('anilloCal',JSON.stringify(cal))}catch(e){}};
 
-let dev=null,wch=null,connected=false,manualOff=false,retry=0,retryT=null,keep=null,batT=null,lastData=0,count=0,rateT=performance.now();
-let g=[0,0,0],magAvg=0,lastTap=0,pend=null,act=[],ref=null,turnT=0,strongT=[];
-let phase=0,seqSuit=-1,steps=[],seqTimer=null,idleTimer=null,card=null;
-let stillPose=-1,stillSince=0,armed=true,lastFixed=-1,calib=null;
-let onStage=false,revealed=false,revTimer=null,wasFull=false;
+let tiltU=null;try{const t=JSON.parse(localStorage.getItem('anilloDer'));if(Array.isArray(t)&&t.length===3)tiltU=t}catch(e){}
+let dev=null,wch=null,connected=false,manualOff=false,retry=0,retryT=null,batT=null,lastData=0,count=0,rateT=performance.now();
+let g=[0,0,0],magAvg=0,warm=0,lastTap=0,ref=null,turnT=0,turnN=0,strongT=[];
+let stillPose=-1,stillSince=0,graceT=0,armed=true,lastFixed=-1,calib=null;
+let onStage=false,revealed=false,revTimer=null,wasFull=false,planB=false,bEnd=-1e9,offT=null;
 let streaming=false,kicks=0,lastKick=0,stalled=false,lastAct=0,lastPose=-1,offWhy='',hidOn=false,lastBars=0,liveVis=true;
+let tilt={x:0,y:0},neutral=null,nAcc=null,tMark=0,tCen=null;
+let fx=null,live=null;
 let autoOrig=null,autoPaused=false;
 try{autoOrig=JSON.parse(localStorage.getItem('anilloAutoOrig'))}catch(e){}
 
@@ -249,39 +341,348 @@ async function send(hex){if(wch&&connected)try{await(wch.writeValueWithoutRespon
 
 /* ---------- aviso iPhone ---------- */
 const iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-if(!navigator.bluetooth){$('ios').classList.add('on');$('ios').textContent=iOS?'En iPhone y iPad, Safari y Chrome no tienen Web Bluetooth, así que no pueden conectar con el anillo. Usa Chrome en un Android o en un ordenador, o en iPhone la app Bluefy (gratis en la App Store) abriendo esta misma dirección. Mientras, puedes ensayar con el teclado.':'Este navegador no tiene Web Bluetooth. Usa Chrome o Edge en Android o en un ordenador. Mientras, puedes ensayar con el teclado.'}
+if(!navigator.bluetooth){$('ios').classList.add('on');$('ios').textContent=iOS?'En iPhone y iPad, Safari y Chrome no tienen Web Bluetooth, así que no pueden conectar con el anillo. Usa Chrome en un Android o en un ordenador, o en iPhone la app Bluefy (gratis en la App Store) abriendo esta misma dirección. Mientras, puedes ensayar sin anillo.':'Este navegador no tiene Web Bluetooth. Usa Chrome o Edge en Android o en un ordenador. Mientras, puedes ensayar sin anillo.'}
 
-/* ---------- interfaz fija ---------- */
-$('axes').innerHTML=['X','Y','Z'].map((a,i)=>`<div class="ax"><span>${a}</span><div class="track"><i id="t${i}"></i></div><b id="v${i}">0</b></div>`).join('');
-$('suits').innerHTML=SUITS.map((s,i)=>`<button data-i="${i}" class="${s[2]?'red':''}"><big>${s[0]}</big><span>${s[1]}</span><small id="c${i}">sin guardar</small></button>`).join('');
-$('legend').innerHTML=Object.keys(DOTS).map(k=>`<span><i style="background:${boost(DOTS[k])}"></i>${DOTN[k]}</span>`).join('');
-function boost(h){return '#'+[1,3,5].map(i=>Math.min(255,parseInt(h.substr(i,2),16)*6).toString(16).padStart(2,'0')).join('')}
+/* ---------- cartas ---------- */
+const COL=s=>SUITS[s][2]?'#c8102e':'#141414';
+const LAY={2:[[50,24],[50,116]],3:[[50,24],[50,70],[50,116]],4:[[32,24],[68,24],[32,116],[68,116]],5:[[32,24],[68,24],[50,70],[32,116],[68,116]],6:[[32,24],[68,24],[32,70],[68,70],[32,116],[68,116]],7:[[32,24],[68,24],[50,47],[32,70],[68,70],[32,116],[68,116]],8:[[32,24],[68,24],[50,47],[32,70],[68,70],[50,93],[32,116],[68,116]],9:[[32,24],[68,24],[32,55],[68,55],[50,70],[32,85],[68,85],[32,116],[68,116]],10:[[32,24],[68,24],[50,40],[32,55],[68,55],[32,85],[68,85],[50,100],[32,116],[68,116]]};
+function pip(x,y,s,sz,i){const r=y>70?` transform="rotate(180 ${x} ${y})"`:'';return `<g${r}><text class="pp" style="animation-delay:${(.5+i*.14).toFixed(2)}s" x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" dominant-baseline="central">${s}</text></g>`}
+function face(v,s,sy,c){
+ const hat=v===13?'<path d="M38 34 L41 22 L45.5 30 L50 18 L54.5 30 L59 22 L62 34 Z" fill="#e0b43a" stroke="#141414" stroke-width=".8"/>':v===12?'<path d="M39 34 Q44 22 50 20 Q56 22 61 34 Z" fill="#e0b43a" stroke="#141414" stroke-width=".8"/><circle cx="50" cy="24" r="2" fill="'+c+'"/>':'<path d="M40 34 Q50 20 60 34 Z" fill="#2b4ea2" stroke="#141414" stroke-width=".8"/><circle cx="60" cy="31" r="2.4" fill="#e0b43a"/>';
+ const half=`<g class="pp" style="animation-delay:.5s">${hat}<circle cx="50" cy="41" r="7.5" fill="#f3dcc2" stroke="#141414" stroke-width=".8"/><path d="M35 70 L38 53 Q50 47 62 53 L65 70 Z" fill="${c}" stroke="#141414" stroke-width=".8"/><path d="M44 53 L50 62 L56 53" fill="none" stroke="#e0b43a" stroke-width="2"/><rect x="31" y="58" width="9" height="12" rx="2" fill="#2b4ea2"/><text x="57" y="64" font-size="9" fill="#fff" text-anchor="middle" dominant-baseline="central">${sy}</text></g>`;
+ return `<rect class="edge" x="21" y="17" width="58" height="106" rx="3" fill="#fbf4e4" stroke="${c}" stroke-width="1.2"/>${half}<g transform="rotate(180 50 70)">${half}</g><line x1="21" y1="70" x2="79" y2="70" stroke="${c}" stroke-width=".6"/>`;
+}
+function cardSVG(cd){
+ const v=cd.v+1,s=SUITS[cd.s][0],c=COL(cd.s),lab=VAL[cd.v];
+ let body;
+ if(v===1)body=pip(50,70,s,58,0);
+ else if(v<=10)body=LAY[v].map((p,i)=>pip(p[0],p[1],s,v>8?15:17,i)).join('');
+ else body=face(v,lab,s,c);
+ const corner=`<text x="9" y="13" font-size="12" font-weight="700" text-anchor="middle" font-family="Georgia,serif">${lab}</text><text x="9" y="25" font-size="10" text-anchor="middle">${s}</text>`;
+ return `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" fill="${c}" role="img" aria-label="${VALN[cd.v]} de ${SUITS[cd.s][1]}"><rect class="edge" x=".5" y=".5" width="99" height="139" rx="7" fill="#fff" stroke="#ccc"/>${corner}<g transform="rotate(180 50 70)">${corner}</g>${body}</svg>`;
+}
+const BACK=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><rect x=".5" y=".5" width="99" height="139" rx="7" fill="#fff"/><rect x="6" y="6" width="88" height="128" rx="4" fill="url(#bp)"/><circle cx="50" cy="70" r="16" fill="#7a1230" stroke="#f3d9a4" stroke-width="1.5"/><text x="50" y="70" font-size="16" fill="#f3d9a4" text-anchor="middle" dominant-baseline="central">✦</text></svg>`;
 
-/* ---------- ajustes ---------- */
-const UNIT={hold:' ms',gap:' ms',revDelay:' s',idleMin:' min'};
-function bindSettings(){document.querySelectorAll('[data-k]').forEach(el=>{
- const k=el.dataset.k;
- if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];
- const lab=$(el.id+'V');const show=()=>{if(lab)lab.textContent=el.value+(UNIT[k]||'')};show();
- el.oninput=el.onchange=()=>{S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;show();saveS();if(k==='waitText'||k==='waitStyle')paintWait();if(k==='pauseAuto'&&connected)(S.pauseAuto?pauseAuto():restoreAuto(true));if(k==='sensMode'&&connected&&S.sensMode==='siempre')sensOn('siempre')};
-})}
-bindSettings();
-$('bDefaults').onclick=()=>{S=Object.assign({},DEF);saveS();bindSettings();paintWait()};
+/* ---------- dibujos: sobre, reloj, vela ---------- */
+const E_BK=`<svg viewBox="0 0 300 200"><rect width="300" height="200" rx="5" fill="#a88f86"/></svg>`;
+const E_FR=`<svg viewBox="0 0 300 200"><path d="M0 5 L150 122 L0 200 Z" fill="#d9c5b6"/><path d="M300 5 L150 122 L300 200 Z" fill="#d2bcac"/><path d="M4 200 Q0 200 1 195 L139 100 Q150 92 161 100 L299 195 Q300 200 296 200 Z" fill="#e8d8ca" stroke="#b7a092" stroke-width=".8"/></svg>`;
+const E_FL=`<svg viewBox="0 0 300 124" preserveAspectRatio="none"><path d="M3 0 H297 Q300 0 298 4 L160 117 Q150 125 140 117 L2 4 Q0 0 3 0 Z" fill="#efe1d4" stroke="#b7a092" stroke-width=".8"/></svg>`;
+const E_SE=`<svg viewBox="0 0 60 60"><path d="M30 2 Q40 0 45 7 Q55 9 56 20 Q62 30 55 39 Q54 51 43 53 Q34 61 24 56 Q11 56 8 45 Q-1 36 4 25 Q4 13 15 9 Q20 1 30 2Z" fill="#9c1030"/><circle cx="30" cy="30" r="19" fill="#7d0a24"/><circle cx="30" cy="30" r="19" fill="none" stroke="#c43a58" stroke-width="1.2"/><path d="M30 15 L33.5 26.5 L45 30 L33.5 33.5 L30 45 L26.5 33.5 L15 30 L26.5 26.5Z" fill="#d4566f"/></svg>`;
+const envelope=c=>`<div class="env"><div class="bk">${E_BK}</div><div class="cd">${c||''}</div><div class="fr">${E_FR}</div><div class="fl">${E_FL}</div><div class="se">${E_SE}</div></div>`;
+const ROM=['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'];
+const CROWN=`<circle cx="100" cy="13" r="10" fill="none" stroke="url(#oro)" stroke-width="4"/><rect x="91" y="22" width="18" height="14" rx="3" fill="url(#oro)"/><circle cx="100" cy="134" r="98" fill="url(#oro)"/>`;
+function dial(d){
+ const h=d[0]%12,m=d[1]*15;
+ let t='';for(let i=0;i<60;i++)t+=`<line x1="100" y1="${134-83}" x2="100" y2="${134-(i%5?80:76)}" stroke="#2a1a14" stroke-width="${i%5?.7:2}" transform="rotate(${i*6} 100 134)"/>`;
+ const n=ROM.map((r,i)=>{const a=i*Math.PI/6;return `<text x="${(100+63*Math.sin(a)).toFixed(1)}" y="${(134-63*Math.cos(a)).toFixed(1)}" font-size="17" font-weight="700" font-family="Georgia,serif" text-anchor="middle" dominant-baseline="central" fill="#2a1a14">${r}</text>`}).join('');
+ return `<svg viewBox="0 0 200 236" role="img" aria-label="${d[0]}:${MIN[d[1]]}">${CROWN}<circle cx="100" cy="134" r="87" fill="url(#esf)" stroke="#6b4a1c"/>${t}${n}<path class="hh" d="M95.5 146 L94.5 105 L100 90 L105.5 105 L104.5 146Z" fill="#1b1012" transform="rotate(${h*30+m/2} 100 134)"/><path class="mm" d="M97 150 L97.4 72 L100 60 L102.6 72 L103 150Z" fill="#9c1030" transform="rotate(${m*6} 100 134)"/><circle cx="100" cy="134" r="6" fill="#1b1012"/></svg>`;
+}
+const LID=`<svg viewBox="0 0 200 236"><circle cx="100" cy="134" r="97" fill="url(#oro)" stroke="#6b4a1c"/><circle cx="100" cy="134" r="86" fill="none" stroke="#6b4a1c" stroke-width="1.4"/>${Array.from({length:24},(_,i)=>`<path d="M100 134 Q${i%2?112:106} 96 100 ${i%2?56:66} Q${i%2?88:94} 96 100 134" fill="none" stroke="#6b4a1c" stroke-width=".9" opacity=".75" transform="rotate(${i*15} 100 134)"/>`).join('')}<circle cx="100" cy="134" r="25" fill="#8a5f22" stroke="#f6dc9a" stroke-width="1.2"/><path d="M100 114 L104.5 129.5 L120 134 L104.5 138.5 L100 154 L95.5 138.5 L80 134 L95.5 129.5Z" fill="#f6dc9a"/></svg>`;
+const CLOSED=`<svg viewBox="0 0 200 236">${CROWN}</svg>`;
+const clock=d=>`<div class="clk"><div>${d?dial(d):CLOSED}</div><div class="lid">${LID}</div></div>`;
+const A_ENV=`<svg viewBox="0 0 300 200"><svg width="300" height="200">${E_BK}${E_FR}</svg><svg width="300" height="124">${E_FL}</svg><svg x="116" y="84" width="68" height="68">${E_SE}</svg></svg>`;
+const A_VELA=`<svg viewBox="0 0 100 140"><circle cx="50" cy="46" r="46" fill="url(#hl)"/><rect x="36" y="74" width="28" height="60" rx="4" fill="#e9d9c0"/><path d="M36 78 q3 14 6 2 q3 24 7 0 q5 9 15 -2 v-2 h-28z" fill="#fff3dc"/><path d="M50 76 V66" stroke="#2a1a14" stroke-width="2"/><path d="M50 68 C37 58 42 38 52 16 C55 36 64 52 50 68Z" fill="#ff9a2e"/><path d="M50 67 C43 60 46 48 51 36 C54 48 57 58 50 67Z" fill="#fff1b8"/></svg>`;
+
+/* La vela: dibujo en vivo que sigue la inclinación (tilt) y los toques */
+function Vela(cv){
+ const c=cv.getContext&&cv.getContext('2d');
+ let on=true,s=1,lean=0,vl=0,en=0,lx=0,ember=0,last=0,id=0,lastT=-1e9,smoke=[],T=0,dead=false;
+ const api={
+  get lit(){return on},get lean(){return lean},
+  ev(t){const n=performance.now();
+   if(t==='reset'){on=true;center();return}
+   if((t==='turn')===(S.inMode==='toques')&&t==='turn'||n-lastT<700)return;
+   lastT=n;on=!on;if(!on){ember=1;puff()}buzz();if(!onStage)recUI()},
+  relight(){on=true;center()},stop(){dead=true;cancelAnimationFrame(id)}};
+ if(!c)return api;
+ function flame(x,y,w,h,b,g0,g1,g2){const tx=x+b*h,ty=y-h*(1-.18*Math.abs(b));const gr=c.createLinearGradient(x,y,tx,ty);gr.addColorStop(0,g0);gr.addColorStop(.45,g1);gr.addColorStop(1,g2);c.fillStyle=gr;c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-w*1.5,y-h*.18,x-w*.85+b*h*.3,y-h*.6,tx,ty);c.bezierCurveTo(x+w*.85+b*h*.42,y-h*.55,x+w*1.5,y-h*.18,x,y);c.fill()}
+ function step(t){
+  if(dead)return;id=requestAnimationFrame(step);
+  const dt=Math.min(.05,(t-last)/1000||.016);last=t;T+=dt;
+  const D=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  if(cv.width!==Math.round(W*D)||cv.height!==Math.round(H*D)){cv.width=Math.round(W*D);cv.height=Math.round(H*D)}
+  c.setTransform(D,0,0,D,0,0);
+  const mv=Math.abs(tilt.x-lx);lx=tilt.x;en=Math.min(1,en*Math.exp(-1.6*dt)+mv*2.2);
+  const wob=Math.min(1,en+Math.abs(tilt.y)*.35)*(RM?.25:1),tg=Math.max(-1,Math.min(1,tilt.x*1.5));
+  vl+=((tg-lean)*46-vl*7.5)*dt;lean+=vl*dt;
+  s+=((on?1:0)-s)*Math.min(1,dt*(on?5:13));ember*=Math.exp(-.9*dt);
+  const N=Math.sin(T*9.1)*.5+Math.sin(T*15.7+1)*.3+Math.sin(T*23.3+2)*.2;
+  const u=Math.min(W,H*.56),x=W/2,top=H*.62,hw=u*.13,bot=H*.93,fy=top-u*.045;
+  const b=lean*.62+N*(RM?.008:.02+wob*.12),fh=u*.56*s*(1-.2*Math.abs(lean)+N*(RM?.01:.025+wob*.13)),fw=u*.085*Math.sqrt(s)*(1+N*.05);
+  c.globalCompositeOperation='source-over';c.fillStyle='#050206';c.fillRect(0,0,W,H);
+  if(s>.02){const R=u*(1.25+N*.03),q=c.createRadialGradient(x+b*fh*.4,fy-fh*.4,0,x,fy-fh*.4,R);q.addColorStop(0,`rgba(255,160,70,${.42*s})`);q.addColorStop(.35,`rgba(190,70,40,${.17*s})`);q.addColorStop(1,'rgba(60,10,40,0)');c.fillStyle=q;c.fillRect(0,0,W,H)}
+  // plato
+  c.fillStyle='#4d3214';c.beginPath();c.ellipse(x,bot,u*.34,u*.055,0,0,7);c.fill();c.fillStyle='#8a5f22';c.beginPath();c.ellipse(x,bot-u*.014,u*.31,u*.044,0,0,7);c.fill();
+  // cera
+  let q=c.createLinearGradient(x-hw,0,x+hw,0);q.addColorStop(0,'#8b7360');q.addColorStop(.38,'#f3e5cc');q.addColorStop(1,'#77604f');
+  c.fillStyle=q;c.beginPath();c.moveTo(x-hw,top);c.lineTo(x-hw,bot-u*.02);c.quadraticCurveTo(x,bot+u*.03,x+hw,bot-u*.02);c.lineTo(x+hw,top);c.closePath();c.fill();
+  c.fillStyle='#fbefd9';for(const [k,l,w] of [[-.76,.2,.034],[-.28,.1,.04],[.3,.27,.045],[.76,.13,.032]]){const px=x+hw*k;c.beginPath();c.moveTo(px-u*w,top);c.lineTo(px-u*w*.55,top+u*l);c.arc(px,top+u*l,u*w*.55,Math.PI,0,true);c.lineTo(px+u*w,top);c.fill()}
+  c.fillStyle='#fff4df';c.beginPath();c.ellipse(x,top,hw*1.04,hw*.27,0,0,7);c.fill();c.fillStyle='#dcc3a0';c.beginPath();c.ellipse(x,top+1,hw*.72,hw*.16,0,0,7);c.fill();
+  q=c.createLinearGradient(0,top-hw*.3,0,bot);q.addColorStop(0,`rgba(255,140,50,${.38*s})`);q.addColorStop(.3,`rgba(40,10,25,${.45-.25*s})`);q.addColorStop(1,'rgba(8,2,10,.82)');c.save();c.beginPath();c.ellipse(x,top,hw*1.05,hw*.28,0,Math.PI,0);c.lineTo(x+hw*1.05,top+u*.02);c.lineTo(x+hw,bot-u*.02);c.quadraticCurveTo(x,bot+u*.03,x-hw,bot-u*.02);c.lineTo(x-hw*1.05,top+u*.02);c.closePath();c.clip();c.fillStyle=q;c.fillRect(x-hw*1.1,top-hw*.3,hw*2.2,bot-top+hw*.4);c.restore();
+  if(s<.98){c.fillStyle=`rgba(5,2,6,${.55*(1-s)})`;c.fillRect(x-u*.42,top-hw*.32,u*.84,bot-top+u*.14)}
+  // mecha
+  c.strokeStyle='#1c100c';c.lineWidth=Math.max(2,u*.014);c.lineCap='round';c.beginPath();c.moveTo(x,top+2);c.quadraticCurveTo(x,top-u*.04,x+u*.012,top-u*.075);c.stroke();
+  if(ember>.03&&!on){c.fillStyle=`rgba(255,90,30,${ember})`;c.beginPath();c.arc(x+u*.012,top-u*.075,u*.012,0,7);c.fill()}
+  if(s>.02){c.globalCompositeOperation='lighter';c.shadowColor='#ff8a2a';c.shadowBlur=u*.09;
+   flame(x,fy,fw*1.15,fh,b,'rgba(80,60,200,.25)','rgba(255,120,25,.85)','rgba(255,70,10,.1)');c.shadowBlur=0;
+   flame(x,fy-fh*.03,fw*.8,fh*.8,b,'rgba(255,150,40,.3)','rgba(255,205,95,.95)','rgba(255,150,40,.25)');
+   flame(x,fy-fh*.06,fw*.42,fh*.5,b,'rgba(255,220,150,.4)','rgba(255,250,225,.95)','rgba(255,240,190,.2)');c.globalCompositeOperation='source-over'}
+  if(!on&&ember>.12&&Math.random()<dt*26)smoke.push({x,y:top-u*.08,a:0,l:0,w:Math.random()*6});
+  smoke=smoke.filter(p=>p.l<3.2);for(const p of smoke){p.l+=dt;p.y-=u*.17*dt;const k=p.l/3.2,r=u*(.018+.09*k),sx=p.x+Math.sin(p.l*2.1+p.w*.25)*u*.07*k+tilt.x*u*.3*k,a=.17*Math.sin(Math.PI*Math.min(1,k*1.05));const z=c.createRadialGradient(sx,p.y,0,sx,p.y,r);z.addColorStop(0,`rgba(205,195,215,${Math.max(0,a)})`);z.addColorStop(1,'rgba(205,195,215,0)');c.fillStyle=z;c.fillRect(sx-r,p.y-r,2*r,2*r)}
+ }
+ id=requestAnimationFrame(step);return api;
+}
+
+/* ---------- efectos ---------- */
+const CARD=[{k:'pose',n:'Palo',f:p=>SUITS[p][0]+' '+SUITS[p][1]},{k:'taps',max:13,n:'Valor',f:v=>VAL[v-1]}];
+const TIME=[{k:'taps',max:12,n:'Hora',f:v=>String(v)},{k:'pose',n:'Minutos',f:p=>':'+MIN[p]}];
+const GR=['A-2-3-4','5-6-7-8','9-10-J-Q','K'],GH=['1–4','5–8','9–12'];
+/* Modo sin toques: todo con las posturas 1–4 */
+const CARDP=[CARD[0],{k:'pose',n:'Grupo',f:p=>GR[p]},{k:'pose',n:'Posición',f:(p,v)=>VAL[v[1]*4+p],skip:v=>v[1]===3}];
+const TIMEP=[{k:'pose',n:'Grupo',f:p=>GH[p],ok:p=>p<3},{k:'pose',n:'Posición',f:(p,v)=>String(v[0]*4+p+1)},TIME[1]];
+const mapC=v=>[v[0],v[1]===3?13:v[1]*4+v[2]+1],mapT=v=>[v[0]*4+v[1]+1,v[2]];
+const seqC=d=>d[1]===13?[d[0],3]:[d[0],(d[1]-1)>>2,(d[1]-1)&3],seqT_=d=>[(d[0]-1)>>2,(d[0]-1)&3,d[1]];
+const isP=()=>S.inMode==='posturas';
+const cd=d=>({s:d[0],v:d[1]-1}),cfmt=d=>VALN[d[1]-1]+' de '+SUITS[d[0]][1],cpk=d=>VAL[d[1]-1]+SUITS[d[0]][0];
+const FX=[
+{id:'carta',n:'Carta revelada',t:'La carta pensada aparece en el móvil',art:()=>cardSVG({s:1,v:11}),rc:CARD,rcP:CARDP,map:mapC,seq:seqC,fmt:cfmt,pk:cpk,dot:d=>'s'+d[0],auto:true,
+ mount(el){el.innerHTML='<canvas id="parts"></canvas><div id="wait">'+(S.waitStyle==='dorso'?`<div class="float">${BACK}</div>`:'')+'<p id="waitTxt"></p></div>';$('waitTxt').textContent=S.waitText;parts()},
+ show(el,d){stopParts();el.innerHTML=`<div id="cw" class="on${RM?'':' fx-'+S.effect}"><div class="inner"><div class="face">${cardSVG(cd(d))}</div><div class="back">${BACK}</div></div></div>`},
+ prev:d=>d?cardSVG(cd(d)):BACK,
+ ve:'Un espectador nombra o piensa una carta y dice cuál es. Toca el móvil, que estaba en la mesa, y aparece esa misma carta.',
+ hago:'Pongo la mano en la postura del palo hasta que se fija (1,2 s). Después doy tantos toques como el valor: As = 1, J = 11, Q = 12, K = 13. Espero a que se guarde.',
+ guion:['«Piensa en una carta. No en la primera que te venga: cámbiala una vez.»','«Dila en voz alta, para que todos la oigan.»','«Este móvil lleva aquí desde el principio. Tócalo tú.»'],
+ consejo:'Repite la carta en voz alta («siete… de corazones…») y marca los toques como quien piensa, con el dedo en la mesa o el pulgar contra el anillo. Para valores altos, activa «toque fuerte suma 5».'},
+{id:'prediccion',n:'Predicción sellada',t:'La carta nombrada estaba dentro del sobre',art:()=>A_ENV,rc:CARD,rcP:CARDP,map:mapC,seq:seqC,fmt:cfmt,pk:cpk,dot:d=>'s'+d[0],
+ mount(el){el.innerHTML=envelope()},
+ show(el,d){el.innerHTML=envelope(cardSVG(cd(d)));el.firstChild.classList.add('open')},
+ prev:d=>d?cardSVG(cd(d)):A_ENV,
+ ve:'En pantalla hay un sobre lacrado desde antes de empezar. El espectador nombra una carta cualquiera. Abre el sobre con un toque y dentro está su carta.',
+ hago:'Dejo el sobre a la vista. Cuando nombra la carta, fijo el palo con la postura y marco el valor con toques. El sobre no se mueve al guardarse; solo cambia el punto secreto.',
+ guion:['«Antes de que llegaras cerré una predicción en este sobre. No lo toques todavía.»','«Nombra una carta. La que quieras. ¿Seguro? Puedes cambiarla.»','«El sobre no se ha movido de ahí. Rompe tú el lacre.»'],
+ consejo:'Pregunta «¿seguro que no quieres cambiarla?» mientras marcas: te da unos segundos y nadie mira tu mano. No señales el sobre con la mano del anillo hasta haber terminado.'},
+{id:'reloj',n:'Reloj parado',t:'El reloj tapado marca la hora elegida',art:()=>dial([10,1]),rc:TIME,rcP:TIMEP,map:mapT,seq:seqT_,fmt:d=>d[0]+':'+MIN[d[1]],pk:d=>d[0]+':'+MIN[d[1]],dot:()=>'ok',
+ mount(el){el.innerHTML=clock()},
+ show(el,d){el.innerHTML=clock(d);el.firstChild.classList.add('open')},
+ prev:d=>d?dial(d):LID,
+ ve:'Un reloj de bolsillo con la tapa cerrada. El espectador dice una hora. Al destapar el reloj, las agujas están paradas justo en esa hora.',
+ hago:'Con la mano quieta, marco la hora con 1 a 12 toques y espero la pausa. Luego pongo la postura de los minutos: 1.ª (♠) = 00, 2.ª (♥) = 15, 3.ª (♣) = 30, 4.ª (♦) = 45, y la mantengo hasta que se fija.',
+ guion:['«Este reloj se paró hace años y nadie sabe a qué hora.»','«Dime una hora importante para ti. En punto, y cuarto, y media o menos cuarto.»','«Destápalo.»'],
+ consejo:'Ofrece solo cuartos de hora como si fuera lo natural. Marca la hora como un tictac: «tic, tac, tic, tac…». Los toques parecen parte de la historia.'},
+{id:'vela',n:'Vela mental',t:'La llama obedece a tu mano',art:()=>A_VELA,rc:[],live:true,
+ mount(el){stopLive();el.innerHTML='<canvas class="velaC"></canvas>';live=Vela(el.firstChild)},
+ ve:'Una vela encendida en la pantalla. Cuando acerco la mano, la llama se inclina y tiembla. A mi orden se apaga y sale humo. Con otro gesto, vuelve a encenderse.',
+ hago:'Empiezo con la mano en reposo 1 segundo para fijar el centro. Inclino la mano despacio y la llama la sigue. Un toque la apaga y otro la enciende. Un golpe muy fuerte la enciende y vuelve a fijar el centro.',
+ guion:['«No soples. No respires siquiera.»','«Mira la llama: está escuchando.»','«Ahora… silencio.» (toque)','«Y si se lo pides tú, vuelve.» (toque)'],
+ consejo:'Usa la mano del anillo a la vista, como si empujaras el aire. Para el toque, chasquea los dedos o apoya la mano en la mesa: el gesto justifica el golpe.'}
+];
+
+/* ---------- entrada: un solo grabador para todos los efectos ----------
+   Recibe toques, posturas, correcciones y reinicios (anillo, teclado o plan B)
+   y rellena los pasos de la receta (rc) del efecto abierto. */
+const R={rc:[],i:0,v:[],t:[],done:false,src:'',msg:''};
+let seqT=null,idleT=null,muteT=-1e9;
+const cur=()=>R.done?R.rc[0]:R.rc[R.i];
+const busy=()=>!R.done&&(R.i>0||R.t.length>0);
+const vals=()=>R.v.filter((_,i)=>R.rc[i].k!=='arm');
+const data=()=>R.done?(R.map?R.map(vals()):vals()):null;
+const canNew=()=>!R.done||!onStage||(revealed&&!!fx.auto);
+const blocked=()=>onStage&&revealed&&!fx.auto;
+const open=k=>!!fx&&!fx.lock&&!calib&&canNew()&&!blocked()&&!!cur()&&cur().k===k;
+function buzz(){if(S.hap&&navigator.vibrate)try{navigator.vibrate(18)}catch(e){}}
+function recLoad(){
+ const p=!!fx&&!!fx.rcP&&isP(),rc=fx?(p?fx.rcP:fx.rc):[];R.map=p?fx.map:null;
+ R.rc=S.armGiro&&rc[0]&&(p||rc[0].k==='taps')?[{k:'arm',n:'Giro',f:()=>'listo'},...rc]:rc;recClear()}
+function recClear(msg){clearTimeout(seqT);clearTimeout(idleT);R.i=0;R.v=[];R.t=[];R.done=false;R.msg=msg||'';recUI();dotState()}
+function armIdle(){clearTimeout(idleT);if(R.i>0)idleT=setTimeout(()=>{if(!R.done&&!R.t.length)recClear('Tiempo agotado: empieza de nuevo')},planB?20000:K.idle)}
+function push(val){
+ R.v[R.i]=val;R.t=[];R.i++;R.msg='';clearTimeout(seqT);clearTimeout(idleT);buzz();
+ lastTap=performance.now();ref=null;turnT=0;W.n=null;D.seq=[];
+ while(R.i<R.rc.length&&R.rc[R.i].skip&&R.rc[R.i].skip(vals()))R.v[R.i++]=null;
+ if(R.i>=R.rc.length)finish();
+ else{if(R.rc[R.i].k==='pose'){stillPose=-1;if(R.rc[R.i-1].k==='pose'){armed=false;lastFixed=val;graceT=0;lastTap=0}else{armed=true;graceT=performance.now()+(isP()?0:700)}}armIdle()}
+ recUI();dotState()}
+function recPose(p){if(!open('pose'))return;if(cur().ok&&!cur().ok(p)){armed=false;lastFixed=p;stillPose=-1;R.msg='Ese grupo no existe: usa 1, 2 o 3';recUI();return}if(R.done)recClear();armed=false;lastFixed=p;push(p)}
+const NO=w=>({ok:false,why:w}),SI={ok:true,why:''};
+function recTap(inc,src){
+ const now=performance.now();if(now<muteT){muteT=now+800;return NO('te pasaste del máximo')}
+ if(!open('taps'))return NO(R.done?'el dato ya está guardado':'ahora toca una postura');if(R.done)recClear();
+ if(sum(R.t)+inc>cur().max){const m=cur().max;recClear('Más de '+m+': empieza de nuevo');muteT=now+800;return NO('más de '+m)}
+ R.t.push(inc);R.src=src;R.msg='';clearTimeout(idleT);clearTimeout(seqT);seqT=setTimeout(closeTaps,S.gap);recUI();dotState();return SI}
+function closeTaps(){
+ if(R.src==='ring'&&W.out&&S.inMode==='balanceo'){seqT=setTimeout(closeTaps,400);return}   // hay una inclinación a medias
+ if(R.src==='ring'&&(!connected||performance.now()-lastData>Math.max(700,5*D.T))){linkLost();return}if(R.t.length)push(sum(R.t))}
+function reopen(){R.t=[];armed=false;stillPose=-1;graceT=performance.now()+700;armIdle()}
+function recUndo(){
+ if(R.done){if(onStage&&revealed)return;clearTimeout(revTimer);revTimer=null;clearTimeout(offT);R.done=false;R.i=R.rc.length-1;while(R.i>0&&R.v[R.i]===null)R.i--;R.v.length=R.i;reopen();R.msg='Corrige: '+cur().n.toLowerCase()}
+ else if(R.t.length){R.t.pop();clearTimeout(seqT);if(R.t.length)seqT=setTimeout(closeTaps,S.gap);else armIdle()}
+ else if(R.i>0){R.i--;R.v.length=R.i;if(cur().k==='arm'){recClear();return}reopen();R.msg='Corrige: '+cur().n.toLowerCase()}
+ recUI();dotState()}
+function linkLost(){ // el anillo se cortó: no dar por bueno un número a medias
+ clearTimeout(idleT);if(R.done||!busy())return;
+ if(R.t.length&&R.src==='ring'){clearTimeout(seqT);R.t=[];R.msg='Se cortó el anillo: repite '+cur().n.toLowerCase()}
+ recUI();dotState()}
+function finish(){
+ R.done=true;
+ if(fx.onDone){fx.onDone(data());return}
+ if(!onStage)return;
+ if(planB)bEnd=performance.now();planB=false;if(revealed)waiting();
+ if(autoOff()&&S.revMode!=='ring')offIn(S.corr*1000,'dato')}
+const autoOff=()=>S.offAfterCard&&S.sensMode!=='siempre';
+function offIn(ms,why){clearTimeout(offT);offT=setTimeout(()=>sensOff(why),ms)}
+
+/* gestos detectados → efecto abierto */
+function led(t,why){for(const id of ['tapLed','led2']){const l=$(id);if(!l)continue;l.className='led '+t;clearTimeout(l._t);l._t=setTimeout(()=>l.className='led',220)}const w=$('why');if(w)w.textContent=t==='no'?'Descartado: '+why:''}
+function ev(type,now,o){const q=evDo(type,now,o||{});if(type!=='turn')led(q.ok?type:'no',q.why);return q}
+function evDo(type,now,o){
+ lastAct=performance.now();
+ if(calib)return NO('calibrando postura');
+ if(!fx)return o.calm===false&&type!=='reset'&&now-D.lastOk>2500?NO('la mano ya se movía'):SI;
+ if(fx.live){if(!live)return NO('');const tp=type==='tap'||type==='strong';
+  if(tp&&o.calm===false)return NO('la mano ya se movía');
+  if(tp&&o.src==='ring'&&S.inMode!=='toques')return NO('en este modo se apaga girando la muñeca');
+  live.ev(type);return SI}
+ if(type==='reset'){if(busy())recClear('Reiniciado: empieza de nuevo');else if(R.done&&!(onStage&&revealed)){clearTimeout(revTimer);revTimer=null;clearTimeout(offT);recClear('Dato borrado')}return SI}
+ if(onStage&&R.done&&!revealed&&S.revMode==='ring'&&!planB){
+  if(S.revGesture==='giro'&&type==='turn'){reveal();return SI}
+  if(S.revGesture==='2f'&&type==='strong'){strongT=strongT.filter(t=>now-t<1000);strongT.push(now);if(strongT.length>=2){strongT=[];reveal()}return SI}}
+ if(type==='turn'){if(open('arm')&&!R.done){push(0);return SI}recUndo();return SI}
+ if(o.calm===false&&!R.t.length)return NO('la mano ya se movía');
+ return recTap(S.valMode==='5'&&type==='strong'?5:1,o.src||'key')}
+
+/* ---------- procesado del sensor ---------- */
+function center(){neutral=null;nAcc=null}
+function sigReset(){D=newD();gSeed=true;W={n:null,out:0,max:0,po:null,pt:0};ref=null;turnT=0;stillPose=-1;center()}
+const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),ease=(dt,tau)=>1-Math.exp(-dt/tau);
+function sample(a,now){
+ count++;
+ const m=Math.hypot(...a);
+ if(warm<8){magAvg=(magAvg*warm+m)/(warm+1);warm++;g=warm===1?a.slice():g.map((x,i)=>x+(a[i]-x)*.25);tick(now);return}
+ const dt=tick(now),dv=Math.abs(m-magAvg)/(magAvg||1);        // todos los filtros van por tiempo, no por muestra
+ magAvg+=(m-magAvg)*ease(dt,dv<.3?2000:20000);
+ const kg=gSeed?1:ease(dt,140);gSeed=false;g=g.map((x,i)=>x+(a[i]-x)*kg);
+ const o=norm(g);
+ detect(a.map(x=>x/(magAvg||1)),now);
+ if(calib){if(calib.t0===null)calib.t0=now;if(dv>.12)calib.moved++;calib.acc=calib.acc.map((x,i)=>x+o[i]);calib.n++;if(now-calib.t0>=1000&&calib.n>=3||now-calib.t0>3000)finishCal()}
+ if(S.inMode==='balanceo'){const kw=ease(dt,55);W.g=W.g?W.g.map((x,i)=>x+(a[i]-x)*kw):a.slice();swing(norm(W.g),now,dt)}else turnCheck(o,now,dt);
+ tiltCalc(o,now,dt);
+ const pn=nearest(g);if(pn!==lastPose){lastPose=pn;lastAct=now}
+ if(open('pose')&&!planB){
+  const still=dv<.08&&now-lastTap>300&&now>graceT;
+  if(armed===null){lastFixed=pn;armed=pn<0}                    // sin toques: la postura de reposo no cuenta
+  if(!armed)armed=isP()?(pn>=0&&pn!==lastFixed)||(!!cal[lastFixed]&&ang(o,cal[lastFixed])>42):pn!==lastFixed||dv>.25;
+  if(!still||pn<0||pn!==stillPose){stillPose=still?pn:-1;stillSince=now}
+  else if(armed&&now-stillSince>=(isP()?S.holdP:S.hold))recPose(pn);
+ }
+ if(onStage||(!liveVis&&!$('pose2')&&now-lastBars<1000))return;
+ lastBars=now;
+ a.forEach((v,i)=>{const q=Math.max(-50,Math.min(50,v/(magAvg||1)*50));const t=$('t'+i);t.style.left=(q<0?50+q:50)+'%';t.style.width=Math.abs(q)+'%';$('v'+i).textContent=v});
+ const pt=cal.some(Boolean)?(pn<0?'ninguna':(pn+1)+' ('+SUITS[pn][0]+' · :'+MIN[pn]+')'):'calibra primero';$('pose').textContent=pt;if($('pose2'))$('pose2').textContent=pt;
+}
+
+/* ---------- detector de toques ----------
+   1) Reloj propio: reparte las muestras a su ritmo real aunque lleguen agrupadas por Bluetooth.
+   2) Señal del golpe s = lo menor entre |aceleración - gravedad| y el cambio respecto a las muestras vecinas,
+      en los tres ejes. Un golpe es breve y tiene ambas cosas; un giro de mano solo tiene la primera.
+   3) Dos umbrales (detectar / rearmar) que suben con el ruido de la mano. Golpe + rebotes = un evento. */
+function newD(){return {arr:[],T:40,ts:0,h:[],G:null,noise:.02,E:null,H:[],lastOk:-1e9,seq:[],act:[]}}
+let gSeed=false,D=newD(),W={n:null,out:0,max:0,po:null,pt:0},LOG=[],GC=null,tOk=0,tNo=0;
+function tick(now){
+ const A=D.arr,p=A[A.length-1],pt=D.ts;if(p!==undefined&&now-p>2000)A.length=0;A.push(now);while(A.length>4&&now-A[0]>4000)A.shift();
+ if(A.length>5&&now>A[0])D.T=Math.max(8,Math.min(1000,(now-A[0])/(A.length-1)));
+ let t=pt?pt+D.T:now;const e=now-t;if(e>Math.max(250,6*D.T))t=now;else t+=e*.05;
+ D.ts=pt?Math.max(pt+1,Math.min(t,now)):t;return pt?Math.min(1000,D.ts-pt):D.T}
+function calmBefore(t){const a=t-400,b=t-Math.max(80,1.5*D.T);const w=D.H.filter(x=>x.t>=a&&x.t<=b);return !w.length||!(w.some(x=>x.r>.45&&x.s<x.hi*.8)||w.filter(x=>x.s>.8*x.hi).length/w.length>.35)}
+function detect(u,now){
+ const h=D.h,T=D.T,k=D.k=T<(D.k===2?15:13)?2:1;h.push({t:D.ts,u});if(h.length>2*k+1)h.splice(0,h.length-2*k-1);if(h.length<2*k+1)return;
+ const x=h[k],p=h[0].u,q=h[2*k].u,t=x.t;if(!D.G)D.G=x.u.slice();
+ const r=len(x.u,D.G),c=len(x.u,p.map((v,i)=>(v+q[i])/2)),s=Math.min(r,c);
+ const hi=Math.max(S.tHi,Math.min(5*D.noise,2.2*S.tHi)),lo=hi*.45,E=D.E;
+ const kG=s>lo?(E&&t-E.t0<400?0:ease(T,1500)):ease(T,250);   // un golpe no mueve la gravedad estimada
+ D.G=D.G.map((v,i)=>v+(x.u[i]-v)*kG);
+ const H=D.H,l1=H[H.length-1],l2=H[H.length-2];H.push({t,n:now,s,r,hi,lo});while(H.length&&now-H[0].n>12000)H.shift();
+ const z=[];for(let i=H.length-1;i>=0&&t-H[i].t<2000&&z.length<120;i--)z.push(H[i].s);D.noise=z.sort((a,b)=>a-b)[z.length>>1];   // mediana: los toques, breves, no la suben
+ if(GC&&GC.rec)GC.rec.push([now,s]);
+ D.act.push([t,s>hi*.5]);while(D.act.length&&t-D.act[0][0]>1500)D.act.shift();
+ const cnt=busy()&&R.t.length>0;
+ if(D.act.length>5&&t-D.act[0][0]>1350&&D.act.filter(z=>z[1]).length/D.act.length>(cnt?.85:.7)){D.act=[];D.E=null;mark(ev('reset',now,{src:'ring'}).ok,s,now,'sacudida: reinicio');return}
+ if(!E){
+  if(s>hi){D.E={t0:t,pk:s,last:t,calm:calmBefore(t),n:now};lastTap=now}
+  else if(l1&&l2&&l1.s>.6*l1.hi&&l1.s>s&&l1.s>=l2.s&&l1.s<=l1.hi)mark(false,l1.s,now,'flojo: no llega al umbral');
+  return}
+ if(s>.75*E.pk&&s>hi&&t-E.t0>=150&&t-E.last>=70){E.off=0;emit(E,now);D.E={t0:t,pk:s,last:t,calm:true,n:now};lastTap=now;return}   // tan fuerte y tan tarde: es otro toque, no un rebote
+ if(s>E.pk){E.pk=s;E.n=now}if(s>Math.max(lo,.2*E.pk)){E.last=t;lastTap=now}
+ if(t-E.last>=Math.min(55,T)&&t-E.t0>=(T>70?0:150)){D.E=null;E.off=r;if(r>.3)D.G=x.u.slice();emit(E,now)}
+}
+const testing=()=>!fx&&!$('v-toques').hidden&&(S.inMode!=='balanceo'||!!GC);
+function emit(e,now){
+ if(e.off>Math.max(.3,.9*e.pk)){mark(false,e.pk,now,'cambio de postura, no golpe');led('no','cambio de postura');return}   // un golpe vuelve a donde estaba
+ if(e.last-e.t0>280){mark(false,e.pk,now,'movimiento, no golpe');led('no','movimiento, no golpe');return}
+ const seq=D.seq,med=seq.length?seq.slice().sort((a,b)=>a-b)[seq.length>>1]:0;
+ const st=Math.max(S.tSt,S.tHi*1.3),rs=Math.max(S.tRs,st*1.15,busy()&&R.t.length?2.2*med:0),type=e.pk>=rs?'reset':e.pk>=st?'strong':'tap';
+ if(S.inMode!=='toques'&&type!=='reset'&&!testing()&&!(fx&&fx.live)){mark(false,e.pk,now,'el modo actual no usa toques');return}
+ const q=ev(testing()?'tap':type,now,{src:'ring',calm:e.calm});if(q.ok){D.lastOk=now;seq.push(e.pk)}
+ mark(q.ok,e.pk,now,q.ok?(type==='strong'?'toque fuerte':type==='reset'?(testing()?'toque muy fuerte: reiniciaría':'golpe de reinicio'):'toque'):q.why,e.n)}
+function mark(ok,pk,now,why,at){
+ LOG.push({ok,pk,n:now,why,at:at||now});if(LOG.length>60)LOG.shift();if(GC&&GC.hits&&ok)GC.hits.push(now);
+ ok?tOk++:tNo++;if($('v-toques').hidden)return;
+ $('tOk').textContent=tOk;$('tNo').textContent=tNo;$('tlog').innerHTML=LOG.slice(-6).reverse().map(l=>`<li class="${l.ok?'ok':''}">${l.ok?'Contado':'Descartado'} · ${l.pk.toFixed(2)}${l.g?'°':' g'} · ${l.why}</li>`).join('')}
+
+/* balanceo: inclinar y volver al centro suma 1; girar más de 100° y volver es «giro» */
+function swing(o,now,dt){
+ if(!W.n){W.n=o;W.out=0;W.po=o;W.pt=now;return}
+ const a=ang(o,W.n);
+ if(ang(o,W.po)>7){W.po=o;W.pt=now}
+ if(!W.out){if(a>S.swing){W.out=now;W.max=a}else if(a<S.swing*.5){const k=ease(dt,1500);W.n=norm(W.n.map((x,i)=>x+(o[i]-x)*k))}else if(now-W.pt>700)W.n=o;return}
+ W.max=Math.max(W.max,a);
+ if(a<Math.max(9,S.swing*.5)){const mx=W.max;W.out=0;
+  if(mx>100)ev('turn',now);else if(mx<=88){const q=ev('tap',now,{src:'ring'});if(q.ok)D.lastOk=now;mark(q.ok,mx/90,now,q.ok?`balanceo de ${Math.round(mx)}°`:q.why)}}
+ else if(now-W.pt>700||now-W.out>2000){W.n=o;W.out=0}}
+
+function turnCheck(o,now,dt){
+ // sin toques: cambiar de postura no debe parecer un giro; mientras cuento, un golpe tampoco
+ if(!ref||(isP()&&!(fx&&fx.live)&&!open('arm')&&(!onStage||busy()))){ref=o;turnT=0;return}
+ if(R.t.length&&now-lastTap<350)return;
+ const a=ang(o,ref);
+ if(!turnT){if(a>100){turnT=now;turnN=1}else{const k=ease(dt,1300);ref=norm(ref.map((x,i)=>x+(o[i]-x)*k))}}
+ else if(a>100)turnN++;
+ else if(a<45){const ok=turnN>1||now-turnT>120;turnT=0;if(ok)ev('turn',now)}
+ else if(now-turnT>1200){turnT=0;ref=o}
+ if(turnT&&now-turnT>1200){turnT=0;ref=o}
+}
+/* inclinación suavizada respecto al centro: x = derecha/izquierda, y = adelante/atrás, de -1 a 1 */
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const perp=(v,n)=>{const d=dot3(v,n);return v.map((x,i)=>x-d*n[i])};
+function setTilt(x,y){tilt={x:Math.max(-1,Math.min(1,x)),y:Math.max(-1,Math.min(1,y))};const l=$('lvl');if(l&&!onStage)l.style.left=50+tilt.x*42+'%'}
+function tiltCalc(o,now,dt){
+ if(planB)return;
+ if(!neutral){nAcc=nAcc||{v:[0,0,0],n:0,t:now};nAcc.v=nAcc.v.map((x,i)=>x+o[i]);if(++nAcc.n>=2&&now-nAcc.t>=550){neutral=norm(nAcc.v);nAcc=null}return}
+ let u=tiltU?perp(tiltU,neutral):perp([1,0,0],neutral);if(Math.hypot(...u)<.2)u=perp([0,1,0],neutral);u=norm(u);
+ const w=cross(neutral,u),kt=ease(dt,160);setTilt(tilt.x+(dot3(o,u)-tilt.x)*kt,tilt.y+(dot3(o,w)-tilt.y)*kt);
+ if(Math.abs(tilt.x+tilt.y-tMark)>.12){tMark=tilt.x+tilt.y;lastAct=now}
+}
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{liveVis=es[0].isIntersecting});io.observe($('axes'))}
 
 /* ---------- calibración ---------- */
+$('axes').innerHTML=['X','Y','Z'].map((a,i)=>`<div class="ax"><span>${a}</span><div class="track"><i id="t${i}"></i></div><b id="v${i}">0</b></div>`).join('');
+$('suits').innerHTML=SUITS.map((s,i)=>`<button data-i="${i}" class="${s[2]?'red':''}"><big>${s[0]}</big><span>${s[1]}</span><em>:${MIN[i]}</em><small id="c${i}">sin guardar</small></button>`).join('');
 function paintCal(){cal.forEach((c,i)=>{$('c'+i).textContent=calib&&calib.i===i?'midiendo…':c?'guardado':'sin guardar';const b=document.querySelector(`.suits [data-i="${i}"]`);b.classList.toggle('set',!!c);b.classList.toggle('busy',!!(calib&&calib.i===i))});compareCal()}
 function compareCal(){const out=[];for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){if(!cal[i]||!cal[j])continue;const a=Math.round(ang(cal[i],cal[j]));out.push(`<li class="${a<35?'bad':'ok'}">${SUITS[i][0]} y ${SUITS[j][0]}: ${a}° de diferencia${a<35?' — demasiado parecidas, riesgo de confundirlas':''}</li>`)}$('calInfo').innerHTML=out.join('')}
-document.querySelectorAll('.suits button').forEach(b=>b.onclick=()=>{
- const i=+b.dataset.i;
- if(!connected){cal[i]=SIMV[i];saveCal();$('calMsg').textContent='Sin anillo conectado: guardada una postura de prueba para ensayar con teclado.';paintCal();return}
- sensOn('calibrar');
- calib={i,t0:null,acc:[0,0,0],n:0,moved:0,ask:performance.now()};$('calMsg').textContent=`Mantén la mano quieta en la postura de ${SUITS[i][1]}…`;paintCal();
- setTimeout(()=>{if(calib&&calib.i===i&&calib.t0===null){calib=null;$('calMsg').textContent='No llegan datos del anillo. Comprueba «Sensores» arriba y repite.';paintCal()}},4500);
-});
-function finishCal(){const c=calib;calib=null;
- if(c.n<3)$('calMsg').textContent='No llegan datos suficientes del anillo. Repite.';
- else if(c.moved>c.n*.3)$('calMsg').textContent=`Te has movido durante la medida de ${SUITS[c.i][1]}. Repite con la mano quieta.`;
- else{cal[c.i]=norm(c.acc);saveCal();$('calMsg').textContent=`${SUITS[c.i][1]} guardado (media de ${c.n} lecturas).`}
+function calGo(i,what){
+ if(!connected){$('calMsg').textContent='Conecta antes el anillo para calibrar.';return}
+ clearTimeout(offT);sensOn('calibrar');
+ const c=calib={i,what,t0:null,acc:[0,0,0],n:0,moved:0};$('calMsg').textContent=`Mantén la mano quieta: ${what}…`;paintCal();
+ setTimeout(()=>{if(calib===c&&c.t0===null){calib=null;$('calMsg').textContent='No llegan datos del anillo. Comprueba «Sensores» arriba y repite.';paintCal()}},4500);
+}
+document.querySelectorAll('.suits button').forEach(b=>b.onclick=()=>calGo(+b.dataset.i,SUITS[+b.dataset.i][1]));
+$('bCen').onclick=()=>calGo(4,'centro');$('bDer').onclick=()=>{if(!tCen&&connected){$('calMsg').textContent='Marca primero «Centro».';return}calGo(5,'derecha')};
+function finishCal(){const c=calib;calib=null;let m;
+ if(c.n<3)m='No llegan datos suficientes del anillo. Repite.';
+ else if(c.moved>c.n*.3)m=`Te has movido durante la medida (${c.what}). Repite con la mano quieta.`;
+ else if(c.i===4){tCen=norm(c.acc);neutral=tCen;m='Centro guardado. Ahora inclina la mano a la derecha y pulsa «Derecha».'}
+ else if(c.i===5){const r=norm(c.acc);if(ang(r,tCen)<15)m='Casi no has inclinado la mano. Inclínala más y repite «Derecha».';else{tiltU=norm(perp(r,tCen));neutral=tCen;try{localStorage.setItem('anilloDer',JSON.stringify(tiltU))}catch(e){}m='Inclinación calibrada.'}}
+ else{cal[c.i]=norm(c.acc);saveCal();m=`${c.what} guardado (media de ${c.n} lecturas).`}
+ $('calMsg').textContent=m;if(S.sensMode!=='siempre'&&!onStage)offIn(20000,'inactividad');
  paintCal()}
 $('bCalDel').onclick=()=>{cal=[null,null,null,null];saveCal();$('calMsg').textContent='Calibración borrada.';paintCal()};
 paintCal();
@@ -303,22 +704,23 @@ $('bConn').onclick=async()=>{
   status('Conectando…','wait');await setup();
  }catch(e){status('No se pudo conectar: '+e.message,'off')}
 };
+const onVal=e=>onPkt(new Uint8Array(e.target.value.buffer));
+const needSens=()=>onStage&&!revealed&&!(R.done&&autoOff()&&S.revMode!=='ring');
 async function setup(){
  const srv=await dev.gatt.connect();const s=await srv.getPrimaryService(SVC);
  wch=await s.getCharacteristic(WR);const n=await s.getCharacteristic(NT);
- await n.startNotifications();n.addEventListener('characteristicvaluechanged',e=>onPkt(new Uint8Array(e.target.value.buffer)));
+ await n.startNotifications();n.addEventListener('characteristicvaluechanged',onVal);
  connected=true;retry=0;clearTimeout(retryT);
  const resume=streaming;streaming=false;stalled=false;
- await send('a102');                 // por si quedó en streaming de una sesión anterior
- await send('03');                   // batería
+ await send('a102');await send('03');
  clearInterval(batT);batT=setInterval(()=>send('03'),K.bat);
  status('Conectado: '+(dev.name||'anillo'),'on');$('bStop').disabled=false;$('bSens').disabled=false;
  if(autoOrig&&!S.pauseAuto)await restoreAuto(true);else if(S.pauseAuto)await pauseAuto();
- if(S.sensMode==='siempre'||resume||onStage)await sensOn('reconexión');
+ if(S.sensMode==='siempre'||resume||needSens())await sensOn('reconexión');
  sensUI();dotState();wake();
 }
 function onDisc(){
- connected=false;clearInterval(batT);sensUI();dotState();wake();$('bSens').disabled=true;
+ connected=false;clearInterval(batT);linkLost();sensUI();dotState();wake();$('bSens').disabled=true;
  if(manualOff){status('Desconectado','off');$('bStop').disabled=true;return}
  clearTimeout(retryT);
  if(retry>=6){status('No se pudo reconectar. Pulsa «Conectar anillo».','off');return}
@@ -340,7 +742,7 @@ async function sensOn(why){
  if(!connected)return;
  lastAct=performance.now();offWhy='';
  if(streaming&&!stalled)return;
- streaming=true;stalled=false;kicks=0;lastKick=performance.now();lastData=lastData||0;
+ streaming=true;stalled=false;kicks=0;lastKick=performance.now();sigReset();
  await send('a104');sensUI();dotState();warn('');
 }
 async function sensOff(why){
@@ -353,11 +755,10 @@ function sensUI(){
  if(!connected){p.textContent='Sensores: —';p.className='pill off';$('bSens').textContent='Encender sensores';return}
  if(stalled){p.textContent='Sensores: sin datos';p.className='pill stall'}
  else if(streaming){p.textContent='Sensores: encendidos';p.className='pill on'}
- else{p.textContent='Sensores: apagados'+(offWhy==='inactividad'?' (inactividad)':offWhy==='carta'?' (carta guardada)':'');p.className='pill off'}
+ else{p.textContent='Sensores: apagados'+(offWhy==='inactividad'?' (inactividad)':offWhy==='dato'?' (dato guardado)':'');p.className='pill off'}
  $('bSens').textContent=streaming?'Apagar sensores':'Encender sensores';
 }
 $('bSens').onclick=()=>streaming?sensOff('manual'):sensOn('manual');
-$('bSens2').onclick=()=>{if(!connected){warn('Conecta antes el anillo (o ensaya con el teclado).');$('bConn').scrollIntoView({behavior:'smooth'});return}sensOn('ensayo')};
 // vigilancia: no reenvía a104 si llegan datos; reintenta como máximo K.maxKick veces y avisa
 setInterval(()=>{
  if(!connected||!streaming||stalled)return;
@@ -374,7 +775,7 @@ function quickStop(){if(connected&&wch){try{const p=cmd('a102');wch.writeValueWi
 addEventListener('pagehide',()=>{quickStop();if(autoPaused)restoreAuto(false)});
 addEventListener('beforeunload',quickStop);
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden'){hidOn=streaming;if(streaming)sensOff('oculta')}
+ if(document.visibilityState==='hidden'){hidOn=streaming;if(streaming){linkLost();sensOff('oculta')}}
  else if(hidOn){hidOn=false;sensOn('visible')}
 });
 
@@ -409,94 +810,26 @@ function onPkt(b){
  if(b[0]===0x03&&b[1]<=100){const lo=b[1]<K.lowBat&&!b[2];$('bat').textContent=`Batería: ${b[1]} %${b[2]?' (cargando)':''}`;$('bat').className='pill'+(lo?' low':'');if(lo)warn(`Batería del anillo baja (${b[1]} %).`);return}
  if(autoRead&&b[1]===1){const a=AUTO.find(x=>x[1]===b[0]);if(a){autoRead[a[0]]={e:b[2]===1,i:b[3]};return}}
  if(b[0]!==0xa1)return;
+ if(REC&&REC.on)REC.k[b[1]]=(REC.k[b[1]]||0)+1;
  if(b[1]!==3)return;
  lastData=performance.now();
  if(stalled){stalled=false;warn('');sensUI();dotState()}
  if(kicks){kicks=0;warn('')}
  if(!streaming)return;
- sample([s12(b[6],b[7]),s12(b[2],b[3]),s12(b[4],b[5])],lastData);
+ const xyz=[s12(b[6],b[7]),s12(b[2],b[3]),s12(b[4],b[5])];
+ if(REC&&REC.on)REC.rows.push([Math.round(lastData-REC.t0),...xyz,[...b.slice(2,8)].map(hx).join('')].join(','));
+ sample(xyz,lastData);
 }
 
-/* ---------- procesado del sensor ---------- */
-function sample(a,now){
- count++;
- const m=Math.hypot(...a);if(!magAvg)magAvg=m;
- const dv=Math.abs(m-magAvg)/(magAvg||1);
- magAvg+=(m-magAvg)*(dv<.3?.02:.002);
- g=g.map((x,i)=>x+(a[i]-x)*.25);
- hits(dv,now);
- const o=norm(g);
- if(calib){if(calib.t0===null)calib.t0=now;if(dv>.12)calib.moved++;calib.acc=calib.acc.map((x,i)=>x+o[i]);calib.n++;if(now-calib.t0>=1000)finishCal()}
- turnCheck(o,now);
- const pn=nearest(g);if(pn!==lastPose){lastPose=pn;lastAct=now}
- if(phase===0&&inputOpen()){
-  const p=nearest(g),still=dv<.08&&now-lastTap>300;
-  if(!armed&&(p!==lastFixed||dv>.25))armed=true;
-  if(!still||p<0||p!==stillPose){stillPose=still?p:-1;stillSince=now}
-  else if(armed&&now-stillSince>=S.hold)fixSuit(p);
- }
- if(onStage||(!liveVis&&now-lastBars<1000))return;   // menos trabajo cuando no se ven las barras
- lastBars=now;
- a.forEach((v,i)=>{const q=Math.max(-50,Math.min(50,v/(magAvg||1)*50));const t=$('t'+i);t.style.left=(q<0?50+q:50)+'%';t.style.width=Math.abs(q)+'%';$('v'+i).textContent=v});
- $('pose').textContent=cal.some(Boolean)?(p=>p<0?'ninguna':SUITS[p][0]+' '+SUITS[p][1])(pn):'calibra primero';
+/* ---------- punto secreto y estado ---------- */
+const mul=(h,k)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(h.substr(i,2),16)*k)).toString(16).padStart(2,'0')).join('');
+$('legend').innerHTML=Object.keys(DOTS).map(k=>`<span><i style="background:${mul(DOTS[k],6)}"></i>${DOTN[k]}</span>`).join('');
+function dotState(){
+ const bad=(!!dev&&!connected&&!manualOff)||stalled,sv=R.done&&!revealed,d=data();
+ const k=sv&&!(bad&&S.revMode==='ring')?(fx.dot?fx.dot(d):'ok'):planB?'b':bad?'off':busy()?'count':connected&&!streaming?'sleep':'idle';
+ $('dot').style.background=mul(DOTS[k],S.dotB);$('dot').dataset.k=k;
+ const p=$('ringPill');p.className=connected&&!stalled?'on':bad?'bad':'';p.lastChild.textContent=connected?(stalled?'Anillo sin señal':streaming?'Anillo: sensores encendidos':'Anillo en reposo'):bad?'Anillo desconectado':'Anillo sin conectar';
 }
-if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{liveVis=es[0].isIntersecting});io.observe($('axes'))}
-function hits(dv,now){
- act.push([now,dv>S.thr*.7]);while(act.length&&now-act[0][0]>1500)act.shift();
- if(act.length>8&&now-act[0][0]>1400&&act.filter(x=>x[1]).length/act.length>.6){act=[];pend=null;ev('reset',now);return}
- if(pend){pend.max=Math.max(pend.max,dv);if(now-pend.t>=60){const v=pend.max;pend=null;const st=Math.max(S.strong,S.thr+.05),rs=Math.max(S.rst,st+.1);ev(v>=rs?'reset':v>=st?'strong':'tap',now)}}
- else if(dv>S.thr&&now-lastTap>110){pend={t:now,max:dv};lastTap=now}
-}
-function turnCheck(o,now){
- if(!ref){ref=o;return}
- const a=ang(o,ref);
- if(!turnT){if(a>100)turnT=now;else ref=norm(ref.map((x,i)=>x+(o[i]-x)*.03))}
- else if(a<45){turnT=0;ev('turn',now)}
- else if(now-turnT>1200){turnT=0;ref=o}
-}
-const inputOpen=()=>!calib&&!(onStage&&card&&!revealed);
-
-/* ---------- gestos → lógica ---------- */
-function led(t){const l=$('tapLed');l.className='led '+t;clearTimeout(l._t);l._t=setTimeout(()=>l.className='led',160)}
-function ev(type,now){
- lastAct=performance.now();
- if(type!=='turn')led(type);
- if(type==='reset'){
-  if(phase===1)resetSeq('Reiniciado: empieza de nuevo');
-  else if(onStage&&card&&!revealed){card=null;$('seq').textContent='Carta borrada';$('steps').textContent='';dotState()}
-  return}
- if(onStage&&card&&!revealed&&S.revMode==='ring'){
-  if(S.revGesture==='giro'&&type==='turn'){reveal();return}
-  if(S.revGesture==='2f'&&type==='strong'){strongT=strongT.filter(t=>now-t<1000);strongT.push(now);if(strongT.length>=2){strongT=[];reveal()}}
-  return}
- if(phase!==1)return;
- if(type==='turn'){undo();return}
- const inc=S.valMode==='5'&&type==='strong'?5:1;
- if(sum(steps)+inc>13){resetSeq('Más de 13: empieza de nuevo');return}
- steps.push(inc);clearTimeout(idleTimer);showCount();
- clearTimeout(seqTimer);seqTimer=setTimeout(lock,S.gap);
-}
-function showCount(){const t=sum(steps);$('seq').textContent=SUITS[seqSuit][0]+' · '+(t?VAL[t-1]+' ('+t+')':'ahora los toques');$('steps').textContent=steps.length?steps.join(' + ')+' = '+t:'Palo fijado: '+SUITS[seqSuit][1]}
-function fixSuit(i){
- phase=1;seqSuit=i;steps=[];armed=false;lastFixed=i;lastTap=performance.now();ref=null;turnT=0;
- showCount();dotState();
- clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(phase===1&&!steps.length)resetSeq('Sin toques: palo soltado')},8000);
-}
-function undo(){if(!steps.length)return;steps.pop();showCount();clearTimeout(seqTimer);
- if(steps.length)seqTimer=setTimeout(lock,S.gap);else{clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(phase===1&&!steps.length)resetSeq('Sin toques: palo soltado')},8000)}}
-function lock(){
- const t=sum(steps);if(phase!==1||!t)return;
- card={s:seqSuit,v:t-1};phase=0;steps=[];clearTimeout(idleTimer);
- $('seq').textContent='Guardada: '+VAL[card.v]+' '+SUITS[card.s][0];$('steps').textContent=VALN[card.v]+' de '+SUITS[card.s][1];
- dotState();
- if(onStage){showWaiting();if(autoOff()&&S.revMode!=='ring')sensOff('carta')}
-}
-const autoOff=()=>S.offAfterCard&&S.sensMode!=='siempre';
-function resetSeq(msg){clearTimeout(seqTimer);clearTimeout(idleTimer);phase=0;steps=[];seqSuit=-1;$('seq').textContent=msg||'—';$('steps').textContent='';dotState()}
-$('bReset').onclick=()=>{card=null;resetSeq()};
-
-/* ---------- punto secreto ---------- */
-function dotState(){const k=(dev&&!connected&&!manualOff)||stalled?'off':phase===1?'count':card?'s'+card.s:connected&&!streaming?'sleep':'idle';$('dot').style.background=DOTS[k];$('dot').dataset.k=k}
 
 /* ---------- pantalla encendida ---------- */
 let wl=null;
@@ -508,75 +841,223 @@ async function wake(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wl=null;wake()}});
 
-/* ---------- dibujo de cartas ---------- */
-const COL=s=>SUITS[s][2]?'#c8102e':'#141414';
-const LAY={2:[[50,24],[50,116]],3:[[50,24],[50,70],[50,116]],4:[[32,24],[68,24],[32,116],[68,116]],5:[[32,24],[68,24],[50,70],[32,116],[68,116]],6:[[32,24],[68,24],[32,70],[68,70],[32,116],[68,116]],7:[[32,24],[68,24],[50,47],[32,70],[68,70],[32,116],[68,116]],8:[[32,24],[68,24],[50,47],[32,70],[68,70],[50,93],[32,116],[68,116]],9:[[32,24],[68,24],[32,55],[68,55],[50,70],[32,85],[68,85],[32,116],[68,116]],10:[[32,24],[68,24],[50,40],[32,55],[68,55],[32,85],[68,85],[50,100],[32,116],[68,116]]};
-function pip(x,y,s,sz,i){const r=y>70?` transform="rotate(180 ${x} ${y})"`:'';return `<g${r}><text class="pp" style="animation-delay:${(.5+i*.14).toFixed(2)}s" x="${x}" y="${y}" font-size="${sz}" text-anchor="middle" dominant-baseline="central">${s}</text></g>`}
-function face(v,s,sy,c){
- const hat=v===13?'<path d="M38 34 L41 22 L45.5 30 L50 18 L54.5 30 L59 22 L62 34 Z" fill="#e0b43a" stroke="#141414" stroke-width=".8"/>':v===12?'<path d="M39 34 Q44 22 50 20 Q56 22 61 34 Z" fill="#e0b43a" stroke="#141414" stroke-width=".8"/><circle cx="50" cy="24" r="2" fill="'+c+'"/>':'<path d="M40 34 Q50 20 60 34 Z" fill="#2b4ea2" stroke="#141414" stroke-width=".8"/><circle cx="60" cy="31" r="2.4" fill="#e0b43a"/>';
- const half=`<g class="pp" style="animation-delay:.5s">${hat}<circle cx="50" cy="41" r="7.5" fill="#f3dcc2" stroke="#141414" stroke-width=".8"/><path d="M35 70 L38 53 Q50 47 62 53 L65 70 Z" fill="${c}" stroke="#141414" stroke-width=".8"/><path d="M44 53 L50 62 L56 53" fill="none" stroke="#e0b43a" stroke-width="2"/><rect x="31" y="58" width="9" height="12" rx="2" fill="#2b4ea2"/><text x="57" y="64" font-size="9" fill="#fff" text-anchor="middle" dominant-baseline="central">${sy}</text></g>`;
- return `<rect class="edge" x="21" y="17" width="58" height="106" rx="3" fill="#fbf4e4" stroke="${c}" stroke-width="1.2"/>${half}<g transform="rotate(180 50 70)">${half}</g><line x1="21" y1="70" x2="79" y2="70" stroke="${c}" stroke-width=".6"/>`;
+/* ---------- ajustes ---------- */
+const UNIT={tHi:' g',tSt:' g',tRs:' g',holdP:' ms',swing:'°',hold:' ms',gap:' ms',revDelay:' s',idleMin:' min',corr:' s',dotB:'×'};
+function bindSettings(){document.querySelectorAll('[data-k]').forEach(el=>{
+ const k=el.dataset.k;
+ if(el.type==='checkbox')el.checked=!!S[k];else el.value=S[k];
+ const lab=$(el.id+'V');const show=()=>{if(lab)lab.textContent=el.value+(UNIT[k]||'')};show();
+ el.oninput=el.onchange=()=>{S[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;show();saveS();if(k==='pauseAuto'&&connected)(S.pauseAuto?pauseAuto():restoreAuto(true));if(k==='inMode'){document.querySelectorAll('[data-k=inMode]').forEach(x=>x.value=S.inMode);recLoad()}if(k==='sensMode'&&connected&&S.sensMode==='siempre')sensOn('siempre')};
+})}
+bindSettings();
+$('bDefaults').onclick=()=>{const p=S.pauseAuto;S=Object.assign({},DEF);saveS();bindSettings();if(p&&connected)restoreAuto(true)};
+
+/* ---------- menú y páginas ---------- */
+$('tiles').innerHTML=FX.map(f=>`<a class="tile" href="#${f.id}"><div class="art">${f.art()}</div><b>${f.n}</b><span>${f.t}</span></a>`).join('');
+$('curtArt').innerHTML=BACK;
+function stopLive(){if(live){live.stop();live=null}}
+function route(){
+ if(onStage)closeStage(true);
+ const h=location.hash.slice(1),f=FX.find(x=>x.id===h)||null,tr=h==='entrenador',pg=f||tr?'fx':h==='anillo'||h==='toques'?h:'inicio';
+ if(streaming&&S.sensMode!=='siempre')sensOff('salir');clearTimeout(offT);calib=null;
+ stopLive();gStop();clearTimeout(TR.t);fx=f||(tr?TR:null);tilt={x:0,y:0};
+ ['inicio','anillo','toques','fx'].forEach(k=>$('v-'+k).hidden=k!==pg);$('back').style.visibility=pg==='inicio'?'hidden':'';$('back').hash=h==='toques'||tr?'#anillo':'#inicio';$('back').textContent=h==='toques'||tr?'‹ El anillo':'‹ Efectos';
+ if(f)page(f);else if(tr)pageTR();else $('v-fx').innerHTML='';
+ bindSettings();recLoad();if(tr)trNext();if(pg==='toques'){sensOn('probar toques');drawT()}try{scrollTo(0,0)}catch(e){}
 }
-function cardSVG(cd){
- const v=cd.v+1,s=SUITS[cd.s][0],c=COL(cd.s),lab=VAL[cd.v];
- let body;
- if(v===1)body=pip(50,70,s,58,0);
- else if(v<=10)body=LAY[v].map((p,i)=>pip(p[0],p[1],s,v>8?15:17,i)).join('');
- else body=face(v,lab,s,c);
- const corner=`<text x="9" y="13" font-size="12" font-weight="700" text-anchor="middle" font-family="Georgia,serif">${lab}</text><text x="9" y="25" font-size="10" text-anchor="middle">${s}</text>`;
- return `<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" fill="${c}" role="img" aria-label="${VALN[cd.v]} de ${SUITS[cd.s][1]}"><rect class="edge" x=".5" y=".5" width="99" height="139" rx="7" fill="#fff" stroke="#ccc"/>${corner}<g transform="rotate(180 50 70)">${corner}</g>${body}</svg>`;
+const MODO={toques:'toques',posturas:'sin toques (solo posturas)',balanceo:'balanceo'};
+function how(f){
+ if(S.inMode==='toques')return f.hago;
+ if(f.live)return 'Empiezo con la mano en reposo 1 segundo para fijar el centro. Inclino la mano despacio y la llama la sigue. Para apagarla o encenderla, giro la muñeca (palma arriba) y vuelvo.';
+ if(isP())return (f.id==='reloj'?'Tres posturas seguidas: grupo de horas (1 = 1–4, 2 = 5–8, 3 = 9–12), posición dentro del grupo (1 a 4) y minutos (1 = 00, 2 = 15, 3 = 30, 4 = 45).':'Tres posturas seguidas: palo (1 = ♠, 2 = ♥, 3 = ♣, 4 = ♦), grupo (1 = A-2-3-4, 2 = 5-6-7-8, 3 = 9-10-J-Q, 4 = K) y posición en el grupo (1 a 4). Con la K no hay tercera postura. Ejemplo: 7 de corazones = 2, 2, 3.')+` Cada una se fija tras ${S.holdP} ms quieta. Para repetir la misma, salgo un momento y vuelvo. La postura en la que descanso al empezar no cuenta hasta que salgo de ella.`;
+ return f.hago.replace(/tantos toques/,'tantos balanceos').replace(/con 1 a 12 toques/,'con 1 a 12 balanceos').replace(/con toques/,'con balanceos')+' Cada balanceo es una inclinación corta de la mano con vuelta al centro.'}
+const Q=['arriba a la izquierda','arriba a la derecha','abajo a la izquierda','abajo a la derecha'];
+function page(f){
+ const pose=f.rc.some(s=>s.k==='pose');
+ $('v-fx').innerHTML=`<h1>${f.n}</h1><p class="mute" style="margin:0">${f.t}.</p>
+<div class="row" style="margin-top:14px"><button class="main" id="bShow">Actuar</button><button id="bSens2">Encender sensores</button>${f.live?'<button id="bCenter">Fijar centro</button>':'<button id="bReset">Borrar dato</button>'}</div>
+<section><h2>Ensayo</h2><div class="two"><div id="prev"></div><div><div id="seq" role="status"></div><div class="chips" id="chips"></div><p class="mute" style="margin:0">Postura actual: <b id="pose2">—</b> · golpe <span class="led" id="led2"></span> <span id="why"></span></p><p class="mute" style="margin:6px 0 0">Modo: ${MODO[S.inMode]} · <a href="#anillo" style="color:inherit">cambiar en Ajustes</a> · <a href="#entrenador" style="color:inherit">entrenar</a></p>${f.live?'<div class="lvl"><i id="lvl2"></i></div>':''}
+<details style="background:none;padding:12px"><summary style="font-size:17px">Simular sin anillo</summary><div class="pad">${pose?[0,1,2,3].map(i=>`<button data-p="${i}">${isP()?i+1:f.id==='reloj'?':'+MIN[i]:SUITS[i][0]}</button>`).join(''):''}<button data-e="tap">Toque</button><button data-e="strong">Fuerte</button><button data-e="turn">Giro</button><button data-e="reset">Golpe</button></div>${f.live?'<label class="mute" for="simT">Inclinación</label><input type="range" id="simT" min="-1" max="1" step="0.02" value="0" style="width:100%">':''}
+<p class="mute" style="margin:0">Teclado: ${pose?'<kbd>1</kbd>–<kbd>4</kbd> postura · ':''}<kbd>espacio</kbd> toque · <kbd>F</kbd> fuerte · <kbd>G</kbd> giro · <kbd>R</kbd> golpe${f.live?' · <kbd>←</kbd> <kbd>→</kbd> inclinar':''} · <kbd>Esc</kbd> salir</p></details></div></div></section>
+<details class="ficha"><summary>Ficha privada</summary><dl><dt>Qué ve el público</dt><dd>${f.ve}</dd><dt>Qué hago en secreto</dt><dd>${how(f)}</dd><dt>Guion</dt><dd>${f.guion.map(x=>`<blockquote>${x}</blockquote>`).join('')}</dd><dt>Para disimular los toques</dt><dd>${f.consejo}</dd></dl></details>
+<details class="ficha"><summary>Controles secretos al actuar</summary><dl>
+<dt>Esquina superior derecha, 1 s</dt><dd>${f.live?'Vuelve a encender la vela, los sensores y fija el centro.':'Nueva ronda después de revelar. Antes de revelar, vuelve a encender los sensores para corregir.'}</dd>
+<dt>Esquina inferior izquierda, 1 s: plan B</dt><dd>${f.live?'Arrastra el dedo para inclinar la llama y toca para apagarla o encenderla.':`Toda la pantalla pasa a ser un mando invisible. ${pose?(isP()?'Posturas: '+Q.map((q,i)=>(i+1)+' '+q).join(', ')+'. ':(f.id==='reloj'?'Minutos: ':'Palo: ')+Q.map((q,i)=>(f.id==='reloj'?':'+MIN[i]:SUITS[i][0])+' '+q).join(', ')+'. '):''}${isP()?'':'Cada toque suma 1.'} Desliza a la izquierda para corregir y hacia abajo para reiniciar.`} Si actúas sin anillo conectado, ya empieza activado.</dd>
+${f.live?'':'<dt>Esquina inferior derecha</dt><dd>El punto secreto indica el estado. Mantenla 2 s para ver el dato en pequeño durante 1 s.</dd><dt>Corregir con el anillo</dt><dd>'+(isP()?'Ya guardado, gira la muñeca y vuelve para repetir la última postura. Mientras marcas, un golpe muy fuerte o sacudir la mano empieza de cero.':'Gira la muñeca y vuelve. Mientras marcas, quita el último; ya guardado, borra solo el último dato. Un golpe muy fuerte lo borra todo.')+'</dd>'}
+<dt>Esquina superior izquierda</dt><dd>Mantenla 2 s para salir. Si se sale sin querer (doble toque ahí, Atrás o Esc) aparece un telón negro, nunca esta ficha.</dd></dl></details>`;
+ $('bShow').onclick=openStage;
+ $('bSens2').onclick=()=>{if(!connected){location.hash='anillo';return}streaming?sensOff('manual'):sensOn('ensayo')};
+ if(f.live){$('bCenter').onclick=center;$('simT').oninput=e=>setTilt(+e.target.value,0);f.mount($('prev'))}
+ else $('bReset').onclick=()=>recClear();
+ document.querySelectorAll('.pad [data-p]').forEach(b=>b.onclick=()=>recPose(+b.dataset.p));
+ document.querySelectorAll('.pad [data-e]').forEach(b=>b.onclick=()=>ev(b.dataset.e,performance.now()));
 }
-const BACK=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="bp" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#7a1230"/><rect width="5" height="5" fill="#962044"/></pattern></defs><rect x=".5" y=".5" width="99" height="139" rx="7" fill="#fff"/><rect x="6" y="6" width="88" height="128" rx="4" fill="url(#bp)"/><circle cx="50" cy="70" r="16" fill="#7a1230" stroke="#f3d9a4" stroke-width="1.5"/><text x="50" y="70" font-size="16" fill="#f3d9a4" text-anchor="middle" dominant-baseline="central">✦</text></svg>`;
-$('floatCard').innerHTML=BACK;
+let prevKey='';
+function recUI(){
+ if(!fx||!$('seq')||onStage)return;
+ if(fx.live){$('seq').textContent=live&&!live.lit?'Vela apagada':'Vela encendida';$('chips').innerHTML='';return}
+ const d=data(),t=sum(R.t),c=R.rc[R.i],vv=vals();
+ $('seq').textContent=R.msg||(d?'Guardado: '+fx.fmt(d):R.t.length?c.n+': '+c.f(t):busy()?'Ahora, '+c.n.toLowerCase():'Esperando: '+R.rc[0].n.toLowerCase());
+ $('chips').innerHTML=R.rc.map((s,i)=>`<span class="${i<R.i?'ok':i===R.i?'now':''}">${s.n}: ${i<R.i?(R.v[i]===null?'no hace falta':s.f(R.v[i],vv)):i===R.i&&R.t.length?R.t.join(' + ')+(R.t.length>1?' = '+t:''):'—'}</span>`).join('');
+ if(fx===TR)return;
+ const k=fx.id+JSON.stringify(d);if(k!==prevKey||!$('prev').firstChild){prevKey=k;$('prev').innerHTML=fx.prev(d)}
+}
+
+/* ---------- entrenador y chuleta (solo fuera de actuación) ---------- */
+const TR={id:'entrenador',kind:'c',ok:0,n:0,ms:0,goal:null,t0:0,t:null,lock:false,rc:CARD,rcP:CARDP,map:mapC,seq:seqC,fmt:cfmt,pk:cpk,
+ onDone(d){const good=JSON.stringify(d)===JSON.stringify(TR.goal),ms=performance.now()-TR.t0;TR.lock=true;TR.n++;if(good){TR.ok++;TR.ms+=ms}
+  R.msg=good?`¡Bien! ${(ms/1000).toFixed(1)} s`:'Era '+TR.fmt(TR.goal)+' y ha salido '+TR.fmt(d);trStats();TR.t=setTimeout(trNext,good?1100:2400)}};
+function trStats(){const e=$('trS');if(e)e.textContent=TR.n?`Aciertos: ${TR.ok} de ${TR.n}`+(TR.ok?` · media ${(TR.ms/TR.ok/1000).toFixed(1)} s`:''):'Aún sin intentos'}
+function trNext(){
+ clearTimeout(TR.t);if(fx!==TR)return;const f=FX.find(x=>x.id===(TR.kind==='c'?'carta':'reloj'));
+ for(const k of ['rc','rcP','map','seq','fmt','pk'])TR[k]=f[k];
+ const rn=n=>Math.floor(Math.random()*n);TR.goal=TR.kind==='c'?[rn(4),1+rn(13)]:[1+rn(12),rn(4)];TR.lock=false;recLoad();
+ $('goal').textContent=TR.kind==='c'?VAL[TR.goal[1]-1]+' '+SUITS[TR.goal[0]][0]:TR.fmt(TR.goal);$('goal').style.color=TR.kind==='c'&&SUITS[TR.goal[0]][2]?'var(--acc)':'';$('hint').textContent='';TR.t0=performance.now()}
+function pageTR(){
+ const row=(a,b)=>`<tr><th>${a}</th>${b.map(x=>`<td>${x}</td>`).join('')}</tr>`,hd=t=>row(t,[1,2,3,4].map(n=>'<b>'+n+'</b>'));
+ $('v-fx').innerHTML=`<h1>Entrenador y chuleta</h1>
+<div class="f" style="max-width:420px"><label for="k2_inMode">Modo que entreno</label><select id="k2_inMode" data-k="inMode"><option value="toques">Toques</option><option value="posturas">Sin toques: solo posturas</option><option value="balanceo">Balanceo: inclinar y volver</option></select></div>
+<section><div class="row"><button id="trC">Cartas</button><button id="trH">Horas</button><button id="trN">Saltar</button><button id="trP">Ver pasos</button><button id="bSens2">Encender sensores</button></div>
+<div id="goal" style="margin-top:14px"></div><p id="hint" class="mute" style="margin:0;min-height:1.6em"></p>
+<div id="seq" role="status"></div><div class="chips" id="chips"></div><p class="mute" style="margin:0">Postura actual: <b id="pose2">—</b> · golpe <span class="led" id="led2"></span> <span id="why"></span></p>
+<p id="trS" style="font-weight:600"></p><button id="trZ">Poner marcador a cero</button>
+<p class="mute" style="margin:10px 0 0">Sin anillo: teclas <kbd>1</kbd>–<kbd>4</kbd> para posturas y <kbd>espacio</kbd> para toques.</p><div class="pad">${[0,1,2,3].map(i=>`<button data-p="${i}">${i+1}</button>`).join('')}<button data-e="tap">Toque</button></div></section>
+<section><h2>Chuleta sin toques: cartas</h2><table class="cheat">${hd('Postura')}${row('1.º palo',['♠','♥','♣','♦'])}${row('2.º grupo',GR)}${row('Grupo 1',['A','2','3','4'])}${row('Grupo 2',['5','6','7','8'])}${row('Grupo 3',['9','10','J','Q'])}${row('Grupo 4',['K','—','—','—'])}</table>
+<p>7 de corazones = <b>2, 2, 3</b>. Rey de picas = <b>1, 4</b>.</p></section>
+<section><h2>Chuleta sin toques: horas</h2><table class="cheat">${hd('Postura')}${row('1.º grupo',['1–4','5–8','9–12','—'])}${row('Grupo 1',['1','2','3','4'])}${row('Grupo 2',['5','6','7','8'])}${row('Grupo 3',['9','10','11','12'])}${row('3.º minutos',MIN.map(m=>':'+m))}</table>
+<p>7:45 = <b>2, 3, 4</b>. Para repetir una postura, sal un momento y vuelve.</p></section>`;
+ const zero=()=>{TR.ok=TR.n=TR.ms=0;trStats()};
+ $('trC').onclick=()=>{TR.kind='c';zero();trNext()};$('trH').onclick=()=>{TR.kind='h';zero();trNext()};$('trN').onclick=trNext;$('trZ').onclick=zero;
+ $('trP').onclick=()=>{const g=TR.goal;$('hint').textContent=isP()?'Posturas: '+TR.seq(g).map(x=>x+1).join(', '):TR.kind==='c'?`Postura ${g[0]+1} y ${g[1]} ${MODO[S.inMode]==='toques'?'toques':'balanceos'}`:`${g[0]} ${MODO[S.inMode]==='toques'?'toques':'balanceos'} y postura ${g[1]+1}`};
+ $('bSens2').onclick=()=>{if(!connected){location.hash='anillo';return}streaming?sensOff('manual'):sensOn('entrenar')};
+ document.querySelectorAll('.pad [data-p]').forEach(b=>b.onclick=()=>recPose(+b.dataset.p));document.querySelectorAll('.pad [data-e]').forEach(b=>b.onclick=()=>ev('tap',performance.now()));trStats()}
+
+/* ---------- pantalla Probar toques ---------- */
+let REC=null,tRaf=0;
+function drawT(){
+ cancelAnimationFrame(tRaf);if($('v-toques').hidden)return;tRaf=requestAnimationFrame(drawT);
+ const cv=$('tg'),c=cv.getContext('2d'),R2=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+ if(cv.width!==Math.round(w*R2)){cv.width=Math.round(w*R2);cv.height=Math.round(h*R2)}
+ c.setTransform(R2,0,0,R2,0,0);c.clearRect(0,0,w,h);const now=performance.now(),X=n=>w-(now-n)/8000*w,H=D.H.filter(x=>now-x.n<8200),top=Math.max(.5,S.tHi*2.5,...H.map(x=>x.s))*1.15,Y=v=>h-6-v/top*(h-34);
+ const line=(f,col,lw,d)=>{c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(d||[]);c.beginPath();H.forEach((x,i)=>i?c.lineTo(X(x.n),Y(f(x))):c.moveTo(X(x.n),Y(f(x))));c.stroke();c.setLineDash([])};
+ if(!H.length){c.fillStyle='#bba6c2';c.font='15px system-ui';c.textAlign='center';c.fillText(connected?'Esperando datos del anillo…':'Conecta el anillo para ver la señal',w/2,h/2);return}
+ line(x=>x.lo,'#7d6a85',1,[3,4]);line(x=>x.hi,'#ff3b5c',1.5,[6,4]);line(x=>x.s,'#f4ecf6',2);
+ let lastX=1e9;c.font='13px system-ui';for(const l of LOG.slice().reverse()){if(now-l.n>8200)break;const x=X(l.at-D.T);c.fillStyle=c.strokeStyle=l.ok?'#5be3a0':'#5b9dff';c.lineWidth=1.5;c.beginPath();c.moveTo(x,20);c.lineTo(x,h);c.globalAlpha=.55;c.stroke();c.globalAlpha=1;c.beginPath();c.arc(x,14,5,0,7);c.fill();if(lastX-x>c.measureText(l.why).width+14){c.textAlign=x<90?'left':'right';c.fillText(l.why,x<90?x+8:x-8,18);lastX=x-(x<90?0:c.measureText(l.why).width)}}
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function gStop(){if(GC){GC.stop=true;GC=null}const c=$('cue');if(c){c.className='';c.textContent='Listo';$('bCal10').disabled=$('bTest10').disabled=false;$('bStopT').hidden=true}}
+async function cues(me,n){const at=[];
+ for(let i=3;i>0;i--){$('cue').textContent='Empieza en '+i;await wait(K.cue*.4);if(me.stop)return null}
+ for(let i=0;i<n;i++){$('cue').className='';$('cue').textContent='Espera…';await wait(K.cue*(.45+Math.random()*.3));if(me.stop)return null;lastAct=performance.now();at.push(lastAct);$('cue').className='go';$('cue').textContent='Toca';await wait(450);if(me.stop)return null;$('cue').className='';$('cue').textContent=(i+1)+' de '+n;await wait(K.cue*.55);if(me.stop)return null}
+ return at}
+/* umbral entre el movimiento natural más brusco y el penúltimo toque más flojo */
+function thrFrom(pk,mv,noise){
+ const p=pk.slice().sort((a,b)=>a-b),m=mv.slice().sort((a,b)=>b-a),low=p[1]||p[0],mot=Math.max(m[1]||0,5*noise,.04),clear=low*.8>mot*1.15;
+ const hi=clear?Math.min(low*.7,Math.max(mot*1.15,Math.sqrt(mot*low))):low*.7,mx=p[p.length-1],st=Math.max(hi*2,mx*1.35),q=v=>Math.round(v*100)/100;
+ return {hi:Math.max(.06,q(hi)),st:q(st),rs:q(Math.max(mx*2.2,st*1.25)),clear,low,mot}}
+function gReady(){if(!connected){$('calR').textContent='Conecta antes el anillo.';return false}clearTimeout(offT);sensOn('calibrar toques');$('bUseP').hidden=true;$('calR').textContent='';$('bCal10').disabled=$('bTest10').disabled=true;$('bStopT').hidden=false;return true}
+const gFail=m=>{gStop();$('calR').textContent=m;$('bUseP').hidden=false};
+$('bCal10').onclick=async()=>{
+ if(!gReady())return;const me=GC={rec:[]};const at=await cues(me,10);if(!at)return;
+ const pk=at.map(t=>Math.max(0,...me.rec.filter(x=>x[0]>=t&&x[0]<=t+K.cue*.55+450).map(x=>x[1]))),nz=D.noise;
+ me.rec=[];for(let i=10;i>0;i--){$('cue').textContent='Mueve la mano sin tocar: '+i;lastAct=performance.now();await wait(K.mv);if(me.stop)return}
+ const m=me.rec,mv=m.filter((x,i)=>i&&i<m.length-1&&x[1]>=m[i-1][1]&&x[1]>m[i+1][1]).map(x=>x[1]),seen=pk.filter(v=>v>Math.max(.05,3*nz)).length;
+ if(m.length<15){gFail('Llegan muy pocos datos del anillo para calibrar toques. Te recomiendo el modo sin toques.');return}
+ if(seen<8){gFail(`Solo he visto ${seen} de 10 toques en la señal: ${Math.round(1000/D.T)} muestras por segundo pueden ser pocas para tus toques. Prueba a tocar más fuerte o usa el modo sin toques.`);return}
+ const t=thrFrom(pk,mv,nz);S.tHi=t.hi;S.tSt=t.st;S.tRs=t.rs;saveS();bindSettings();gStop();
+ $('calR').textContent=`Guardado. Umbral ${t.hi} g, fuerte ${t.st} g, reinicio ${t.rs} g.\nTu toque más flojo: ${t.low.toFixed(2)} g. Tu movimiento más brusco: ${t.mot.toFixed(2)} g.`+(t.clear?'\nAhora haz la prueba de 10 toques.':'\nTus toques se parecen demasiado a tus movimientos: puede haber fallos. Haz la prueba; si no sale bien, usa el modo sin toques.')};
+$('bTest10').onclick=async()=>{
+ if(!gReady())return;const me=GC={hits:[]};const at=await cues(me,10);if(!at)return;await wait(300);if(me.stop)return;
+ let ok=0,ex=0;const used=at.map((t,i)=>me.hits.filter(h=>h>=t-150&&h<(at[i+1]||1e12)-150).length);used.forEach(n=>{if(n){ok++;ex+=n-1}});ex+=me.hits.filter(h=>h<at[0]-150).length;
+ const good=ok>=9&&ex===0;gStop();$('calR').textContent=`Acertados: ${ok}. Perdidos: ${10-ok}. De más: ${ex}.\n`+(good?'Suficiente para actuar con toques.':'No es fiable para actuar con toques. Te recomiendo el modo sin toques.');$('bUseP').hidden=good};
+$('bStopT').onclick=gStop;
+$('bUseP').onclick=()=>{S.inMode='posturas';saveS();bindSettings();location.hash='entrenador'};
+$('tClr').onclick=()=>{tOk=tNo=0;LOG=[];$('tOk').textContent=$('tNo').textContent=0;$('tlog').innerHTML=''};
+$('bSensT').onclick=()=>{if(!connected){location.hash='anillo';return}streaming?sensOff('manual'):sensOn('probar toques')};
+$('bRec').onclick=async()=>{
+ if(!connected){$('recS').textContent='Conecta antes el anillo.';return}
+ clearTimeout(offT);sensOn('grabar');const me=REC={on:true,t0:performance.now(),rows:[],k:{}};$('bRec').disabled=true;$('bCopy').disabled=true;
+ for(let i=20;i>0;i--){$('recS').textContent=`Grabando: ${i} s`;lastAct=performance.now();await wait(K.rec)}
+ me.on=false;$('bRec').disabled=false;const t=me.rows.map(x=>+x.split(',')[0]),gp=t.slice(1).map((x,i)=>x-t[i]);
+ $('recT').value=`# anillo-magico v5; muestras=${me.rows.length}; paquetes=${JSON.stringify(me.k)}; por_segundo=${(me.rows.length/20).toFixed(1)}; hueco_max=${gp.length?Math.max(...gp):0}; g=${Math.round(magAvg)}; umbral=${S.tHi}/${S.tSt}/${S.tRs}\nms,X,Y,Z,bytes\n`+me.rows.join('\n');
+ $('recT').hidden=false;$('recS').textContent=`${me.rows.length} lecturas grabadas.`;$('bCopy').disabled=!me.rows.length};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('recT').value);$('recS').textContent='Copiado. Pégalo en el chat.'}catch(e){$('recT').focus();$('recT').select();$('recS').textContent='Selecciona el texto y cópialo a mano.'}};
 
 /* ---------- modo actuación ---------- */
-const stage=$('stage'),cw=$('cw');
-function paintWait(){$('waitTxt').textContent=S.waitText;$('floatCard').style.display=S.waitStyle==='dorso'?'':'none';parts()}
-function showWaiting(){revealed=false;clearTimeout(revTimer);revTimer=null;cw.className='';cw.innerHTML='';$('wait').style.display='';paintWait()}
+const stage=$('stage'),scene=$('scene');
+function waiting(){revealed=false;clearTimeout(revTimer);revTimer=null;fx.mount(scene)}
 function reveal(){
- if(!card||revealed)return;revealed=true;clearTimeout(revTimer);revTimer=null;
- $('wait').style.display='none';parts();
- cw.innerHTML=`<div class="inner"><div class="face">${cardSVG(card)}</div><div class="back">${BACK}</div></div>`;
- cw.className='on'+(RM?'':' fx-'+S.effect);
- chime();if(S.vib&&navigator.vibrate)try{navigator.vibrate([80,60,160])}catch(e){}
- if(autoOff())sensOff('carta');
+ if(!R.done||revealed||!onStage)return;revealed=true;clearTimeout(revTimer);revTimer=null;clearTimeout(offT);
+ fx.show(scene,data());chime();if(S.vib&&navigator.vibrate)try{navigator.vibrate([80,60,160])}catch(e){}
+ if(autoOff())sensOff('dato');dotState();
 }
 function openStage(){
- onStage=true;showWaiting();stage.classList.add('on');unlockAudio();
- if(!(card&&autoOff()&&S.revMode!=='ring'))sensOn('actuación');
+ if(onStage||!fx||fx===TR)return;
+ onStage=true;recClear();document.body.classList.add('acting');stage.classList.add('on');
+ planB=!connected;if(isP())armed=null;setTilt(0,0);center();waiting();unlockAudio();clearTimeout(offT);sensOn('actuación');
  try{if(stage.requestFullscreen)stage.requestFullscreen().then(()=>wasFull=true).catch(()=>{})}catch(e){}
  wake();dotState();
 }
-function closeStage(){
- onStage=false;stage.classList.remove('on');clearTimeout(revTimer);parts();
+function closeStage(cover){
+ if(!onStage)return;
+ onStage=false;planB=false;revealed=false;clearTimeout(revTimer);revTimer=null;clearTimeout(offT);stopParts();stopLive();
+ stage.classList.remove('on');scene.innerHTML='';$('peek').classList.remove('on');
+ if(cover)$('curtain').classList.add('on');
+ document.body.classList.remove('acting');
  if(S.sensMode!=='siempre')sensOff('salir');
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
- wasFull=false;wake();
+ wasFull=false;wake();setTilt(0,0);
+ if(fx&&fx.live&&$('prev'))fx.mount($('prev'));recClear();
 }
-$('bShow').onclick=openStage;
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&wasFull&&onStage){wasFull=false;closeStage()}});
+function newRound(){
+ if(fx.live){live.relight();setTilt(0,0);planB=!connected}
+ else if(revealed){waiting();recClear();planB=!connected;if(isP())armed=null}
+ else if(!connected){planB=true;if(R.done)recUndo()}
+ clearTimeout(offT);sensOn('armar');dotState();
+}
+function toggleB(){
+ if(!fx.live&&!planB){if(revealed){waiting();recClear()}planB=true;if(R.done)recUndo();else if(busy())armIdle()}
+ else planB=!planB;
+ if(fx.live)setTilt(0,0);dotState();
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&wasFull&&onStage){wasFull=false;closeStage(true)}});
 stage.addEventListener('click',()=>{
- if(!card||revealed)return;
+ if(planB||performance.now()-bEnd<600||!R.done||revealed)return;
  if(S.revMode==='tap')reveal();
  else if(S.revMode==='delay'){if(!revTimer)revTimer=setTimeout(reveal,S.revDelay*1000)}
+});
+/* plan B: la pantalla hace de anillo */
+let pb=null;
+stage.addEventListener('pointerdown',e=>{if(planB)pb={x:e.clientX,y:e.clientY,t:performance.now()}});
+stage.addEventListener('pointermove',e=>{if(pb&&planB&&fx.live&&Math.hypot(e.clientX-pb.x,e.clientY-pb.y)>10)setTilt((e.clientX-pb.x)/(innerWidth*.35),0)});
+stage.addEventListener('pointercancel',()=>{pb=null;if(fx&&fx.live)setTilt(0,0)});
+stage.addEventListener('pointerup',e=>{
+ const p=pb;pb=null;if(!p||!planB)return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y,far=Math.hypot(dx,dy);
+ if(fx.live){setTilt(0,0);if(far<=10)live.ev('tap');return}
+ if(far>60){if(Math.abs(dx)>Math.abs(dy)){if(dx<0)recUndo()}else if(dy>0)recClear();return}
+ if(far>25)return;
+ if(open('arm')){push(0);return}
+ if(open('pose'))recPose((e.clientY>innerHeight/2?2:0)+(e.clientX>innerWidth/2?1:0));else recTap(1,'b');
 });
 function longPress(el,ms,fn){let t=null;
  el.addEventListener('pointerdown',e=>{e.stopPropagation();clearTimeout(t);t=setTimeout(fn,ms)});
  ['pointerup','pointerleave','pointercancel'].forEach(n=>el.addEventListener(n,()=>clearTimeout(t)));
  el.addEventListener('click',e=>e.stopPropagation());
  el.addEventListener('contextmenu',e=>e.preventDefault())}
-longPress($('exit'),2000,closeStage);
-longPress($('armZone'),1000,()=>sensOn('armar'));
-$('exit').addEventListener('dblclick',e=>{e.stopPropagation();closeStage()});
-longPress($('peekZone'),2000,()=>{const p=$('peek');p.textContent=card?VAL[card.v]+SUITS[card.s][0]:phase===1?'…':'—';p.classList.add('on');setTimeout(()=>p.classList.remove('on'),1000)});
+longPress($('exit'),2000,()=>closeStage(false));
+$('exit').addEventListener('dblclick',e=>{e.stopPropagation();closeStage(true)});
+longPress($('armZone'),1000,newRound);
+longPress($('bZone'),1000,toggleB);
+longPress($('peekZone'),2000,()=>{if(fx.live)return;const p=$('peek'),d=data();p.textContent=d?fx.pk(d):busy()?R.v.map((v,i)=>R.rc[i].f(v,vals())).concat(R.t.length?[sum(R.t)]:[]).join(' ')+'…':'—';p.classList.add('on');setTimeout(()=>p.classList.remove('on'),1000)});
+longPress($('curtain'),1000,()=>$('curtain').classList.remove('on'));
 
 /* ---------- partículas ---------- */
 let raf=0,P=[];
+function stopParts(){cancelAnimationFrame(raf)}
 function parts(){
- const cv=$('parts'),ctx=cv.getContext&&cv.getContext('2d');
- const run=onStage&&!revealed&&S.waitStyle==='part'&&!RM&&ctx;
- cancelAnimationFrame(raf);
- if(!run){if(ctx)ctx.clearRect(0,0,cv.width,cv.height);return}
+ stopParts();const cv=$('parts'),ctx=cv&&cv.getContext&&cv.getContext('2d');
+ if(!ctx||RM||S.waitStyle!=='part')return;
  const W=cv.width=cv.clientWidth,H=cv.height=cv.clientHeight;
  if(!P.length)P=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.5+Math.random()*1.8,s:.0003+Math.random()*.0008,a:Math.random()*6}));
  const step=()=>{ctx.clearRect(0,0,W,H);P.forEach(p=>{p.y-=p.s;p.a+=.01;if(p.y<0){p.y=1;p.x=Math.random()}ctx.fillStyle=`rgba(220,190,235,${.25+.25*Math.sin(p.a)})`;ctx.beginPath();ctx.arc(p.x*W+Math.sin(p.a)*8,p.y*H,p.r,0,7);ctx.fill()});raf=requestAnimationFrame(step)};
@@ -587,25 +1068,33 @@ function parts(){
 let ac=null;
 function unlockAudio(){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function chime(){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[523,659,784,1047].forEach((f,i)=>{const o=ac.createOscillator(),gn=ac.createGain(),s=t+i*.13;o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(0,s);gn.gain.linearRampToValueAtTime(.16,s+.02);gn.gain.exponentialRampToValueAtTime(.001,s+1);o.connect(gn).connect(ac.destination);o.start(s);o.stop(s+1.05)})}catch(e){}}
+function puff(){if(!S.sound)return;try{unlockAudio();const t=ac.currentTime,n=ac.sampleRate*.35,bf=ac.createBuffer(1,n,ac.sampleRate),ch=bf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),q=ac.createGain();f.type='lowpass';f.frequency.value=700;q.gain.value=.35;s.buffer=bf;s.connect(f).connect(q).connect(ac.destination);s.start(t)}catch(e){}}
 
 /* ---------- teclado (simulación) ---------- */
 document.addEventListener('keydown',e=>{
- if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(/TEXTAREA|SELECT/.test(e.target.tagName)||(e.target.tagName==='INPUT'))return;
  const now=performance.now(),k=e.key.toLowerCase();
- if('1234'.includes(e.key)&&e.key.length===1){if(phase===0&&inputOpen())fixSuit(+e.key-1)}
+ if(e.key==='Escape'){if(onStage)closeStage(true);else $('curtain').classList.remove('on');return}
+ if(!fx||e.repeat&&!k.startsWith('arrow'))return;
+ if('1234'.includes(e.key)&&e.key.length===1)recPose(+e.key-1);
  else if(e.code==='Space'){e.preventDefault();lastTap=now;ev('tap',now)}
  else if(k==='f'){lastTap=now;ev('strong',now)}
  else if(k==='g')ev('turn',now);
  else if(k==='r')ev('reset',now);
- else if(e.key==='Escape'&&onStage)closeStage();
+ else if(fx.live&&(k==='arrowleft'||k==='arrowright')){e.preventDefault();setTilt(tilt.x+(k==='arrowleft'?-.12:.12),0)}
 });
 
 /* ---------- señal ---------- */
-setInterval(()=>{const n=performance.now(),r=Math.round(count*1000/(n-rateT));count=0;rateT=n;$('rate').textContent=r;$('rateP').className='pill '+(!connected?'none':r>=10?'good':'low')},1000);
+setInterval(()=>{const n=performance.now(),r=Math.round(count*1000/(n-rateT));count=0;rateT=n;
+ const A=D.arr.filter(x=>n-x<4000),gp=streaming&&A.length>1?Math.round(Math.max(...A.slice(1).map((x,i)=>x-A[i]))):0;$('rate').textContent=r;$('gapM').textContent=gp;
+ $('rateP').className='pill '+(!connected||!streaming?'none':r>=40?'good':r>=15?'low':'bad');
+ $('rateQ').textContent=!streaming?'Sensores apagados':`${r} muestras/s · hueco máx. ${gp} ms`+(r>=40?'':r>=15?' · justo para toques: algunos se pueden perder':' · pocas: mejor sin toques o balanceo');
+ $('bSensT').textContent=streaming?'Apagar sensores':'Encender sensores'},1000);
+setInterval(()=>{const l=$('lvl2');if(l&&!onStage)l.style.left=50+tilt.x*42+'%'},60);
 
-paintWait();dotState();
-sensUI();
-window.__anillo={K,get streaming(){return streaming},get stalled(){return stalled},svg:cardSVG,feed:(a,t)=>{lastData=t;sample(a,t)},cal:()=>cal,get card(){return card},get phase(){return phase},get steps(){return steps},get revealed(){return revealed},get onStage(){return onStage},S};
+addEventListener('hashchange',route);
+route();sensUI();dotState();
+window.__anillo={K,get S(){return S},R,FX,TR,thrFrom,get D(){return D},get W(){return W},get LOG(){return LOG},sig:sigReset,wm:()=>{warm=0;magAvg=0;sigReset()},dial,svg:cardSVG,data,setTilt,recLoad,feed:(a,t)=>{lastData=t;sample(a,t)},cal:()=>cal,get live(){return live},get tilt(){return tilt},get planB(){return planB},get streaming(){return streaming},get stalled(){return stalled},get revealed(){return revealed},get onStage(){return onStage}};
 }
 </script>
 </body>
